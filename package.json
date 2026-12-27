@@ -1,0 +1,104 @@
+{
+  "name": "smartrosary-desktop",
+  "productName": "Smart Rosary",
+  "version": "0.1.0",
+  "description": "Smart Rosary Dashboard and USB / Bluetooth Installer",
+  "author": "SmartRosary and its contributors",
+  "homepage": "https://drlechk.github.io/smartrosary/",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "main": "src/main.cjs",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "stage": "node scripts/stage.cjs",
+    "start": "npm run stage && npm run tools && node scripts/run.cjs",
+    "test": "node --test test/*.test.cjs",
+    "smoke": "npm run stage && node scripts/run.cjs --smoke",
+    "build": "npm run stage && npm run tools -- all && electron-builder --publish never",
+    "mac": "npm run build -- --mac dmg --arm64 --x64",
+    "linux": "npm run build -- --linux AppImage --x64",
+    "win": "npm run build -- --win nsis --x64",
+    "sources:install": "git submodule update --init --recursive && node scripts/sources.cjs",
+    "sources:update": "node scripts/sources.cjs --update",
+    "test:electron": "node scripts/run.cjs --smoke",
+    "verify:windows": "node scripts/windows-icon.mjs",
+    "tools": "node scripts/esptool.cjs"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "pe-library": "0.4.1"
+  },
+  "build": {
+    "appId": "net.smartrosary.desktop",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/**",
+      "LICENSE"
+    ],
+    "extraResources": [
+      {
+        "from": "web",
+        "to": "web"
+      },
+      {
+        "from": "build",
+        "to": "icons",
+        "filter": [
+          "icon.png",
+          "icon.ico"
+        ]
+      },
+      {
+        "from": "native/${os}-${arch}",
+        "to": "native"
+      }
+    ],
+    "artifactName": "SmartRosary-${version}-${os}-${arch}.${ext}",
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.utilities",
+      "extendInfo": {
+        "NSBluetoothAlwaysUsageDescription": "Connect to the Smart Rosary you select to manage it or install updates.",
+        "NSBluetoothPeripheralUsageDescription": "Connect to your Smart Rosary via Bluetooth.",
+        "NSLocalNetworkUsageDescription": "Connect to the selected Smart Rosary over its Wi-Fi hotspot."
+      },
+      "identity": "-",
+      "hardenedRuntime": false
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Utility",
+      "syncDesktopName": true
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "uninstallerIcon": "build/icon.ico",
+      "installerIcon": "build/icon.ico"
+    },
+    "toolsets": {
+      "appimage": "1.0.3",
+      "nsis": "1.2.1"
+    }
+  },
+  "desktopName": "smartrosary-desktop.desktop",
+  "smartrosarySources": {
+    "dashboard": "sources/smartrosary-dashboard",
+    "installer": "sources/smartrosary-web-installer",
+    "smartrosary-filemanager": "sources/smartrosary-filemanager"
+  }
+}

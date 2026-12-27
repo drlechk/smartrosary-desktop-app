@@ -1,0 +1,164 @@
+const {app, BrowserWindow, Menu, session, ipcMain, protocol, net, shell, dialog, nativeTheme} = require('electron');
+const path = require('node:path');
+const {pathToFileURL} = require('node:url');
+const {base, asset, route, bundled, allowNetwork} = require('./policy.cjs');
+const devices = require('./devices.cjs');
+
+const smoke = !app.isPackaged && process.argv.includes('--smoke');
+const root = path.join(app.isPackaged ? process.resourcesPath : path.resolve(__dirname,'..'), 'web');
+let host;
+
+const mac = process.platform === 'darwin';
+const {flash,plan} = require('./flash.cjs');
+const platform = {win32:'win',linux:'linux',darwin:'mac'}[process.platform];
+const tool = path.join(app.isPackaged ? path.join(process.resourcesPath,'native') :
+  path.resolve(__dirname,'../native',platform+'-'+process.arch),platform==='win'?'esptool.exe':'esptool');
+let bind, selection, writing=false;
+if (process.platform === 'linux') app.commandLine.appendSwitch('enable-features','WebBluetooth');
+const icons = app.isPackaged ? path.join(process.resourcesPath,'icons') : path.resolve(__dirname,'../build');
+if (process.platform === 'win32') app.setAppUserModelId('net.smartrosary.desktop');
+if (smoke) app.setPath('userData',require('node:fs').mkdtempSync(path.join(app.getPath('temp'),'rosary-test-')));
+
+const usbLabels={
+  de:['Abbrechen','Auswahl installieren','Alle Daten löschen und installieren'],
+  en:['Cancel','Install selection','Erase all data and install'],
+  pl:['Anuluj','Zainstaluj wybrane','Usuń wszystkie dane i zainstaluj'],
+  es:['Cancelar','Instalar selección','Borrar todos los datos e instalar'],
+  fr:['Annuler','Installer la sélection','Tout effacer et installer'],
+  it:['Annulla','Installa selezione','Cancella tutti i dati e installa'],
+  pt:['Cancelar','Instalar seleção','Apagar todos os dados e instalar']
+};
+function trusted(sender) {
+  return host && sender === host.webContents && !sender.isDestroyed() && sender.getURL() === base+'desktop/index.html';
+}
+
+function navigate(value) {
+  const target = route(value);
+  if (target?.page) open(target.page, target);
+  else if (target?.external && !smoke) shell.openExternal(target.external).catch(() => dialog.showErrorBox('Smart Rosary','Cannot open link.'));
+}
+
+function createWindow() {
+  host = new BrowserWindow({
+    width:1280, height:880, minWidth:730, minHeight:560, show:false,
+    title:'Smart Rosary', backgroundColor:nativeTheme.shouldUseDarkColors ? '#102743' : '#e6f4ff',
+    icon:path.join(icons, process.platform === 'win32' ? 'icon.ico' : 'icon.png'),
+    webPreferences:{sandbox:true, contextIsolation:true, nodeIntegration:false, backgroundThrottling:false,
+      preload:path.join(__dirname,'preload.cjs'), devTools:!app.isPackaged}
+  });
+  const wc = host.webContents;
+  host.on('close',event=>{ if (writing) event.preventDefault(); });
+  host.on('closed',()=>{ host=null; selection=null; });
+  host.once('ready-to-show',()=>{ if (!smoke) host.show(); });
+  wc.setWindowOpenHandler(({url}) => { navigate(url); return {action:'deny'}; });
+  wc.on('will-navigate', event => { event.preventDefault(); navigate(event.url); });
+  wc.on('will-attach-webview', event => event.preventDefault());
+  bind(wc);
+  if (smoke) wc.on('console-message', details => {
+    if (details.level === 'error') console.error(details.message.slice(0,200));
+  });
+  return host.loadURL(base+'desktop/index.html');
+}
+
+async function open(page, {search='',hash=''} = {}) {
+  if (!host) await createWindow();
+  host.webContents.send('page', {page,search,hash});
+}
+
+function menu() {
+  const template = [
+    ...(mac ? [{role:'appMenu'}] : []),
+    {label:'Smart Rosary', submenu:[
+      {label:'Dashboard', accelerator:'CmdOrCtrl+1', click:()=>open('dashboard')},
+      {id:'installer', label:'Installer', accelerator:'CmdOrCtrl+2', click:()=>open('installer')},
+      {type:'separator'}, {role:'close'}, ...(!mac ? [{role:'quit'}] : [])
+    ]},
+    {role:'editMenu'},
+    {role:'viewMenu', submenu:[{role:'resetZoom'},{role:'zoomIn'},{role:'zoomOut'},{role:'togglefullscreen'}]},
+    {role:'windowMenu'}
+  ];
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
+
+app.whenReady().then(async () => {
+  const ses = session.defaultSession;
+  // The firmware accepts localhost Dashboard origins. Electron serves this
+  // origin internally, without binding a port or trusting a local HTTP server.
+  async function local(request, url) {
+    const resource = url.slice(base.length);
+    if (url.startsWith(base) && resource.split('?')[0]==='installer/vendor/esp-web-tools/install-button.js')
+      return net.fetch(pathToFileURL(path.join(__dirname,'desktop/native-button.js')).href);
+    const file = url.startsWith(base) && ['desktop/index.html','desktop/shell.js','desktop/handoff.js'].includes(resource)
+      ? path.join(__dirname,resource) : asset(root,url);
+    if (!file || !['HEAD','GET'].includes(request.method)) return new Response(null,{status:404});
+    const response = await net.fetch(pathToFileURL(file).href, {headers:request.headers})
+      .catch(() => new Response(null,{status:404}));
+    const headers = new Headers(response.headers);
+    headers.set('Access-Control-Allow-Origin',new URL(base).origin);
+    return new Response(request.method==='HEAD' ? null : response.body, {status:response.status,headers});
+  }
+  protocol.handle('http',request=>local(request,request.url));
+  protocol.handle('https',request=>{
+    const url = bundled(request.url);
+    if (url) return local(request,url);
+    if (smoke || !allowNetwork(request)) return new Response(null,{status:403});
+    return net.fetch(request,{bypassCustomProtocolHandlers:true,redirect:'error',credentials:'omit'});
+  });
+  ses.webRequest.onBeforeRequest({urls:['ws://*/*','wss://*/*']}, (details,done)=>
+    done({cancel:smoke || details.url !== 'ws://192.168.4.1:8766/updates'}));
+  ipcMain.on('theme', ({sender}, theme) => {
+    if (trusted(sender) && ['dark','light'].includes(theme)) nativeTheme.themeSource = theme;
+  });
+  const allow = (sender,permission) => trusted(sender) &&
+    ['serial','screen-wake-lock','clipboard-sanitized-write','fullscreen'].includes(permission);
+  ses.setPermissionCheckHandler(allow);
+  ses.setPermissionRequestHandler(async (sender,permission,done)=>{
+    if (!smoke && trusted(sender) && ['local-network','local-network-access'].includes(permission)) {
+      const result = await dialog.showMessageBox(host,{
+        message:'Smart Rosary · Wi-Fi (192.168.4.1)',buttons:['Cancel','OK'],cancelId:0,defaultId:0
+      });
+      return done(result.response===1 && trusted(sender));
+    }
+    done(allow(sender,permission));
+  });
+  bind = devices(ses,ipcMain,trusted,(sender,port)=>{ selection={sender,name:port.portName}; });
+  ipcMain.on('unplug',({sender})=>{ if (trusted(sender)) selection=null; });
+  ipcMain.handle('usb-install',async ({sender,senderFrame},input)=>{
+    if (!trusted(sender) || senderFrame!==sender.mainFrame || writing) return 'busy';
+    const installer=path.join(root,'installer');
+    if (smoke) {
+      await plan(installer,input);
+      return 'simulated';
+    }
+    const current=selection;
+    if (!current || current.sender!==sender) return 'port';
+    writing=true;
+    try {
+      return await flash({
+        root:installer,tool,input,
+        port:{name:current.name,valid:()=>current===selection && trusted(sender)},
+        progress:n=>{ if (trusted(sender)) sender.send('usb-progress',n); },
+        confirm:async ({model,port,erase,files})=>{
+          const labels=usbLabels[input.lang] || usbLabels.en;
+          const result=await dialog.showMessageBox(host,{
+            type:erase?'warning':'question',title:'Smart Rosary · esptool',
+            message:erase?labels[2]:labels[1],
+            detail:[model,port,files.join(' · ')].join('\n'),
+            buttons:[labels[0],erase?labels[2]:labels[1]],cancelId:0,defaultId:0,noLink:true
+          });
+          return result.response===1;
+        }
+      });
+    } catch (error) {
+      return ['port','layout','tool','device'].includes(error.message)?error.message:'invalid';
+    } finally { selection=null;writing=false; }
+  });
+  menu();
+  await createWindow();
+  app.on('activate',()=>{ if (!host) createWindow(); });
+  if (smoke) {
+    await require('../test/smoke.cjs')(host);
+    app.exit(0);
+  }
+}).catch(error=>{console.error(error);app.exit(1);});
+app.on('window-all-closed',()=>{if (!mac || smoke) app.quit();});

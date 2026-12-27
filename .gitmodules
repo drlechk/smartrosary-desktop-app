@@ -1,0 +1,12 @@
+[submodule "sources/smartrosary-dashboard"]
+	path = sources/smartrosary-dashboard
+	url = https://github.com/drlechk/smartrosary-dashboard.git
+	branch = main
+[submodule "sources/smartrosary-filemanager"]
+	path = sources/smartrosary-filemanager
+	url = https://github.com/drlechk/smartrosary-filemanager.git
+	branch = main
+[submodule "sources/smartrosary-web-installer"]
+	path = sources/smartrosary-web-installer
+	url = https://github.com/drlechk/smartrosary-web-installer.git
+	branch = main

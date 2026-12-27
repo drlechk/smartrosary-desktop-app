@@ -1,0 +1,141 @@
+name: Desktop
+on:
+  pull_request:
+  push:
+    branches: ['**']
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Validate release tag
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        id: version
+        shell: bash
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || exit 1
+          echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          python -m pip install -r sources/smartrosary-web-installer/scripts/requirements-build.txt
+      - run: npm ci
+      - run: npm run sources:install
+      - run: npm run stage
+      - run: npm test
+      - run: npm test --prefix sources/smartrosary-dashboard
+      - run: npm test --prefix sources/smartrosary-web-installer
+      - run: npm test --prefix sources/smartrosary-filemanager
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: web/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+
+  smoke:
+    needs: verify
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: web
+          path: web
+      - run: npm ci
+      - run: npm run test:electron
+
+  package:
+    needs: [verify, smoke]
+    if: github.event_name == 'push' && github.ref_type == 'tag' && needs.verify.outputs.version != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, platform: mac, args: '--mac dmg --arm64 --x64', extension: dmg }
+          - { os: windows-2025, platform: win, args: '--win nsis --x64', extension: exe }
+          - { os: ubuntu-24.04, platform: linux, args: '--linux AppImage --x64', extension: AppImage }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: web
+          path: web
+      - run: npm ci
+      - run: npm run tools -- ${{ matrix.platform }}
+      - name: Package tested sources
+        shell: bash
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          npm version "$VERSION" --no-git-tag-version --allow-same-version
+          npx --no-install electron-builder ${{ matrix.args }} --publish never
+      - if: matrix.platform == 'win'
+        run: npm run verify:windows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.platform }}
+          path: release/*.${{ matrix.extension }}
+          if-no-files-found: error
+          compression-level: 0
+
+  release:
+    needs: [verify, package]
+    if: github.event_name == 'push' && github.ref_type == 'tag' && needs.verify.outputs.version != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*
+          merge-multiple: true
+          path: artifacts
+      - name: Publish all four packages together
+        working-directory: artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          set -euo pipefail
+          for suffix in mac-arm64.dmg mac-x64.dmg win-x64.exe linux-x86_64.AppImage; do
+            test -s "SmartRosary-$VERSION-$suffix"
+          done
+          sha256sum SmartRosary-* > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Smart Rosary $VERSION" --generate-notes SmartRosary-* SHA256SUMS.txt

@@ -1,0 +1,197 @@
+'use strict';
+const pages = {dashboard:'/dashboard/',installer:'/installer/',files:'/smartrosary-filemanager/'};
+const frames = new Map();
+const labels = {
+  de:['Installer','Zurück'], en:['Installer','Back'], pl:['Instalator','Wstecz'],
+  es:['Instalador','Volver'], fr:['Installation','Retour'], pt:['Instalador','Voltar'],
+  it:['Installazione','Indietro'], la:['Installatio','Retro']
+};
+let active, connection, hardware, installing=false, installerSession;
+function theme(doc) {
+  const root = doc.documentElement;
+  const mode = localStorage.getItem('dashboard-theme');
+  if (mode && mode !== root.dataset.srTheme) doc.getElementById('sr-mode')?.click();
+  root.style.colorScheme = root.dataset.srTheme;
+  if (active.contentDocument === doc) {
+    document.documentElement.style.colorScheme = mode || 'light dark';
+    dispatchEvent(new CustomEvent('desktop-theme',{detail:mode || 'system'}));
+  }
+}
+
+function dashboard(doc) {
+  connection = handoff(doc.defaultView);
+  doc.defaultView.navigator.serial?.addEventListener('disconnect',()=>desktopUSB.unplug());
+  doc.addEventListener('sr-hardware',event=>{hardware=event.detail;});
+  const style = doc.createElement('style');
+  style.textContent = `
+    html[data-site] body {overflow-x:clip}
+    html[data-site] body > header.sr-mast {position:sticky;top:0;z-index:1000}
+    html[data-site] body > nav.sr-tabs {position:sticky;top:var(--desktop-head);z-index:999;background:var(--sr-page)}
+    html[data-site] {scroll-padding-top:calc(var(--desktop-head) + var(--desktop-tabs) + 10px)}
+    #desktopInstaller {display:inline-flex;align-items:center;color:inherit;text-decoration:none;
+      font:600 15px system-ui;padding:0 16px;min-height:42px;border-radius:26px;
+      border:1px solid color-mix(in srgb,currentColor 32%,transparent)}
+    #desktopInstaller:hover {background:color-mix(in srgb,currentColor 10%,transparent)}
+  `;
+  doc.head.append(style);
+  const bar = doc.querySelector('header.sr-mast'), nav = doc.querySelector('nav.sr-tabs');
+  const resize = new ResizeObserver(()=>{
+    doc.documentElement.style.setProperty('--desktop-head',bar.offsetHeight+'px');
+    doc.documentElement.style.setProperty('--desktop-tabs',(nav.parentElement===doc.body ? nav.offsetHeight : 0)+'px');
+  });
+  resize.observe(bar);
+  resize.observe(nav);
+  const links = ['desktopInstaller','desktopInstallerTab'].map(id=>{
+    const a=doc.createElement('a');
+    a.id=id;
+    a.href='/installer/';
+    a.onclick=event=>{event.preventDefault();show({page:'installer'});};
+    return a;
+  });
+  doc.querySelector('#splashTools').prepend(links[0]);
+  nav.querySelector('.sr-help').before(links[1]);
+  return words=>links.forEach(link=>{link.textContent=words[0];});
+}
+
+const usbErrors={
+  de:'USB-Übertragung fehlgeschlagen. Prüfe Gerät, Modell und Kabel.',
+  en:'USB transfer failed. Check the device, model and cable.',
+  pl:'Błąd USB. Sprawdź urządzenie, model i kabel.',
+  es:'Error USB. Comprueba el dispositivo, el modelo y el cable.',
+  fr:'Échec USB. Vérifiez le périphérique, le modèle et le câble.',
+  it:'Errore USB. Verifica dispositivo, modello e cavo.',
+  pt:'Falha USB. Verifique o dispositivo, o modelo e o cabo.'
+};
+async function prepareNative(doc,source) {
+  const request=async url=>{
+    const location=new URL(url);
+    if (location.origin!==window.location.origin) throw Error('source');
+    const response=await doc.defaultView.fetch(url);
+    if (!response.ok) throw Error('download');
+    return response;
+  };
+  const manifest=await (await request(source)).json();
+  const parts=await Promise.all(manifest.builds[0].parts.map(async part=>({
+    offset:part.offset,bytes:new Uint8Array(await (await request(part.path)).arrayBuffer())
+  })));
+  return {model:manifest.smartrosary_device,partial:manifest.smartrosary_partial,
+    erase:manifest.smartrosary_erase,months:manifest.smartrosary_months,lang:doc.documentElement.lang,parts};
+}
+function installer(doc) {
+  connection.attach(doc.defaultView);
+  const component=doc.querySelector('esp-web-install-button');
+  const activate=doc.getElementById('usbInstallActivate');
+  const status=doc.createElement('p');
+  status.id='desktopFlashStatus';
+  status.setAttribute('role','status');
+  status.style.cssText='text-align:center;color:var(--sr-ink);font-weight:600';
+  doc.getElementById('flashAction').after(status);
+  const credit=doc.querySelector('a[href*="esp-web-tools"]');
+  if (credit) {
+    credit.href='https://github.com/espressif/esptool';
+    credit.textContent='Espressif esptool';
+  }
+  activate.addEventListener('click',async event=>{
+    if (!event.isTrusted || installing || activate.disabled || !component.manifest) return;
+    installing=true;
+    const frame=doc.defaultView;
+    const source=component.manifest;
+    const before=activate.textContent;
+    const update=e=>{activate.textContent='esptool · '+e.detail+' %';};
+    activate.disabled=true;
+    status.textContent='';
+    let port;
+    const unplug=e=>{if(e.target===port) desktopUSB.unplug();};
+    try {
+      port=await frame.navigator.serial.requestPort();
+      frame.navigator.serial.addEventListener('disconnect',unplug);
+      if (source!==component.manifest) throw Error('selection');
+      const payload=await prepareNative(doc,source);
+      if (source!==component.manifest) throw Error('selection');
+      activate.textContent='esptool …';
+      doc.querySelector('main').inert=true;
+      addEventListener('usb-progress',update);
+      const result=await desktopUSB.install(payload);
+      if (result==='done') status.textContent='✓ esptool · '+payload.model;
+      else if (result==='cancelled') status.textContent=frame.t('usbCancelled');
+      else if (result==='layout') status.textContent=frame.t('usbUnsafe');
+      else status.textContent='esptool · '+(usbErrors[doc.documentElement.lang]||usbErrors.en);
+    } catch(error) {
+      status.textContent=error.name==='NotFoundError' ? frame.t('usbCancelled') :
+        'esptool · '+(usbErrors[doc.documentElement.lang]||usbErrors.en);
+    } finally {
+      removeEventListener('usb-progress',update);
+      frame.navigator.serial.removeEventListener('disconnect',unplug);
+      doc.querySelector('main').inert=false;
+      activate.textContent=before;
+      const erase=doc.getElementById('usbErase');
+      if (erase.checked) {
+        erase.checked=false;
+        erase.dispatchEvent(new Event('change'));
+      }
+      activate.disabled=!component.manifest;
+      installing=false;
+    }
+  });
+  const back=doc.createElement('button');
+  back.type='button';
+  back.id='desktopBack';
+  back.title='Dashboard';
+  back.style.cssText='order:-2;min-height:42px;width:auto;margin:0;padding:0 15px;border:1px solid var(--sr-line);border-radius:12px;background:var(--sr-soft);color:var(--sr-blue);font:700 14px Manrope,system-ui,sans-serif;cursor:pointer';
+  back.onclick=()=>show({page:'dashboard'});
+  doc.querySelector('.sr-mast .header-controls').prepend(back);
+  return words=>{back.textContent='← '+words[1];};
+}
+
+function ready(frame,page) {
+  const doc = frame.contentDocument;
+  const translate = page==='dashboard' ? dashboard(doc) : page==='installer' ? installer(doc) : ()=>{};
+  function language() {
+    const lang=doc.documentElement.lang;
+    if (frame===active) document.documentElement.lang=lang;
+    translate(labels[lang] || labels.en);
+  }
+  language();
+  new MutationObserver(language).observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});
+  doc.addEventListener('sr-theme',()=>theme(doc));
+  frame.contentWindow.addEventListener('storage',e=>{if(e.key==='dashboard-theme')theme(doc);});
+  theme(doc);
+}
+
+function show({page,search='',hash=''}) {
+  if (installing || !Object.hasOwn(pages,page) || document.querySelector('#desktopChooser[open]')) return;
+  if (active?.id==='installer' && active.contentDocument.querySelector('#globalProg.is-active,ewt-install-dialog')) return;
+  let frame=frames.get(page);
+  if (page==='installer' && connection?.kind() && installerSession!==connection.session()) {
+    // A previous board's selection, especially erase, must never carry over.
+    frame?.remove();
+    frame=null;
+    installerSession=connection.session();
+  }
+  if (!frame) {
+    const url=new URL(pages[page]+search+hash,location.href);
+    if (page!=='dashboard') url.searchParams.set('lang',document.documentElement.lang);
+    if (page==='installer' && connection?.kind()) {
+      if (hardware) url.searchParams.set('device',hardware);
+      url.searchParams.set('setup','existing');
+      url.hash=connection.kind()==='USB' ? 'usbBox' : 'otaFwBox';
+    }
+    frame=document.createElement('iframe');
+    frame.id=page;
+    frame.allow='serial; bluetooth; screen-wake-lock; clipboard-write';
+    frame.title=page;
+    frame.onload=()=>ready(frame,page);
+    frame.src=url.href;
+    frames.set(page,frame);
+    document.body.append(frame);
+  } else {
+    document.documentElement.lang=frame.contentDocument.documentElement.lang;
+    if (page==='dashboard' && /^#[a-zA-Z]+Title$/.test(hash)) frame.contentWindow.location.hash=hash;
+  }
+  active=frame;
+  for (const child of frames.values()) child.hidden=child!==frame;
+  document.title='Smart Rosary · '+({dashboard:'Dashboard',installer:'Installer',files:'File Manager'})[page];
+  frame.focus();
+}
+addEventListener('desktop-page',e=>show(JSON.parse(e.detail)));
+show({page:'dashboard'});
