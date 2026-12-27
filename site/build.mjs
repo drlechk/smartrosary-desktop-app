@@ -4,6 +4,14 @@ import {resolve} from 'node:path';
 
 export const repo='https://github.com/drlechk/smartrosary-desktop-app';
 export const suffixes=['mac-arm64.dmg','mac-x64.dmg','win-x64.exe','linux-x86_64.AppImage'];
+const linkNotes={
+  de:'Das Download-Menü und der Update-Hinweis öffnen die Desktop-Seite in deiner Sprache. Über „Anleitung“ gelangst du direkt zum Dashboard-Handbuch.',
+  en:'The download menu and update banner open the Desktop page in your language. Instructions take you directly to the Dashboard guide.',
+  pl:'Menu pobierania i powiadomienie o aktualizacji otwierają stronę aplikacji w Twoim języku. Link „Instrukcja” prowadzi do podręcznika panelu.',
+  fr:'Le menu de téléchargement et le bandeau de mise à jour ouvrent la page Desktop dans ta langue. Le lien « Instructions » mène au guide du tableau de bord.',
+  es:'El menú de descargas y el aviso de actualización abren la página de Desktop en tu idioma. El enlace «Instrucciones» lleva a la guía del panel.',
+  pt:'O menu de transferências e o aviso de atualização abrem a página do Desktop no teu idioma. A ligação «Instruções» abre o guia do painel.'
+};
 const updateNotes={
   "de": "Beim Start prüft die App über GitHub Pages, ob eine neuere stabile Desktop-Version verfügbar ist. Der Hinweis öffnet die Downloads im Browser. Die Installation bleibt manuell.",
   "en": "At startup the app checks GitHub Pages for a newer stable desktop release. The banner opens the downloads in your browser. Installation is manual.",
@@ -184,7 +192,7 @@ export function render(lang,history,stamp){
  const tile=(title,text,buttons)=>'<article><h3><img width="26" height="26" src="icons/'+icons[title]+'.svg" alt="">'+title+'</h3><p>'+text+'</p><div>'+buttons+'</div><details><summary>'+start+'</summary><p>'+hints[title]+'</p></details></article>';
  const langs=Object.keys(locales).map(k=>'<option value="'+k+'" '+(lang===k?'selected':'')+'>'+k.toUpperCase()+'</option>').join('');
  const [stats,prev,next,pause,play,usb,first,sample]=tour[lang];
- const notes={'v0.1.3':first,'v0.1.4':usb,'v0.1.5':updateNotes[lang]};
+ const notes={'v0.1.3':first,'v0.1.4':usb,'v0.1.5':updateNotes[lang],'v0.1.6':linkNotes[lang]};
  const platformNames=['macOS · Apple Silicon','macOS · Intel','Windows · x64','Linux · AppImage','SHA-256'];
  const rows=history.map(r=>{
    const archive=r.complete && r!==latest

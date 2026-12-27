@@ -145,7 +145,7 @@ jobs:
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "Smart Rosary $VERSION" --notes "$NOTES
 
-          [Deutsch · English · Polski · Français · Español · Português](https://github.com/$GITHUB_REPOSITORY#readme)
+          [Deutsch](https://drlechk.github.io/smartrosary-desktop-app/de.html) · [English](https://drlechk.github.io/smartrosary-desktop-app/en.html) · [Polski](https://drlechk.github.io/smartrosary-desktop-app/pl.html) · [Français](https://drlechk.github.io/smartrosary-desktop-app/fr.html) · [Español](https://drlechk.github.io/smartrosary-desktop-app/es.html) · [Português](https://drlechk.github.io/smartrosary-desktop-app/pt.html)
 
           | Platform | File |
           |---|---|
