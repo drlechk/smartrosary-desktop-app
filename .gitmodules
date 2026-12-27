@@ -10,3 +10,7 @@
 	path = sources/smartrosary-web-installer
 	url = https://github.com/drlechk/smartrosary-web-installer.git
 	branch = main
+[submodule "sources/smartrosary-mcp"]
+	path = sources/smartrosary-mcp
+	url = https://github.com/drlechk/smartrosary-mcp.git
+	branch = main

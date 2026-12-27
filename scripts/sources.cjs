@@ -11,4 +11,4 @@ if (process.argv.includes('--update')) {
   git('-C','sources/smartrosary-web-installer','submodule','update','--init','--recursive');
 }
 for (const cwd of modules)
-  execFileSync(process.execPath,[process.env.npm_execpath,'ci','--no-fund','--no-audit'],{cwd,stdio:'inherit'});
+  execFileSync(process.execPath,[process.env.npm_execpath,'ci','--no-fund','--no-audit'],{cwd:cwd.endsWith('smartrosary-mcp') ? cwd+'/bridge' : cwd,stdio:'inherit'});

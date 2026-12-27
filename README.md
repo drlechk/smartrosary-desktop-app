@@ -14,6 +14,8 @@
 - **macOS** · Wähle arm64 für Apple Silicon oder x64 für Intel. Öffne das DMG und ziehe die App nach Programme.
 - **Linux x86-64** · Markiere das AppImage als ausführbar und öffne es.
 
+Im Menü **Smart Rosary → MCP & Skill** das Codex-ZIP speichern und entpacken. `Start.html` öffnen. Unter Linux mit Node.js 22+ und Codex CLI `node install.cjs` ausführen. In einer neuen Sitzung `smartrosary_pair` anfordern und den Code unter Einstellungen → WebMCP eingeben.
+
 Wähle im Dashboard deine Sprache und verbinde den Rosary per Bluetooth oder USB. Bestätige den Zugriff am Gerät.
 
 <a id="en"></a>
@@ -25,6 +27,8 @@ Wähle im Dashboard deine Sprache und verbinde den Rosary per Bluetooth oder USB
 - **Windows x64** · Run the EXE and follow the setup wizard.
 - **macOS** · Choose arm64 for Apple Silicon or x64 for Intel. Open the DMG and drag the app into Applications.
 - **Linux x86-64** · Make the AppImage executable and open it.
+
+Save and extract the Codex ZIP from **Smart Rosary → MCP & Skill**. Open `Start.html`. Linux users with Node.js 22+ and Codex CLI can run `node install.cjs`. In a new session request `smartrosary_pair` and enter the code in Settings → WebMCP.
 
 Choose your language in the Dashboard. Connect over Bluetooth or USB and confirm access on the rosary.
 
@@ -38,6 +42,8 @@ Choose your language in the Dashboard. Connect over Bluetooth or USB and confirm
 - **macOS** · Wybierz arm64 dla Apple Silicon lub x64 dla procesora Intel. Otwórz DMG i przeciągnij aplikację do folderu Aplikacje.
 - **Linux x86-64** · Nadaj plikowi AppImage prawo do uruchamiania i otwórz go.
 
+W menu **Smart Rosary → MCP & Skill** zapisz i rozpakuj ZIP Codex. Otwórz `Start.html`. W Linuksie z Node.js 22+ i Codex CLI uruchom `node install.cjs`. W nowej sesji poproś o `smartrosary_pair` i wpisz kod w Ustawienia → WebMCP.
+
 Wybierz język w panelu. Połącz różaniec przez Bluetooth lub USB i potwierdź dostęp na urządzeniu.
 
 <a id="fr"></a>
@@ -49,6 +55,8 @@ Wybierz język w panelu. Połącz różaniec przez Bluetooth lub USB i potwierd�
 - **Windows x64** · Lancez le fichier EXE et suivez les instructions.
 - **macOS** · Choisissez arm64 pour Apple Silicon ou x64 pour Intel. Ouvrez le DMG et glissez l’application dans Applications.
 - **Linux x86-64** · Rendez le fichier AppImage exécutable et ouvrez-le.
+
+Dans **Smart Rosary → MCP & Skill**, enregistrez et décompressez le ZIP Codex. Ouvrez `Start.html`. Sous Linux avec Node.js 22+ et Codex CLI, lancez `node install.cjs`. Dans une nouvelle session, demandez `smartrosary_pair` et saisissez le code dans Réglages → WebMCP.
 
 Sélectionnez la langue du tableau de bord. Connectez le chapelet par Bluetooth ou USB et autorisez l’accès sur l’appareil.
 
@@ -62,6 +70,8 @@ Sélectionnez la langue du tableau de bord. Connectez le chapelet par Bluetooth 
 - **macOS** · Elige arm64 para Apple Silicon o x64 para Intel. Abre el DMG y arrastra la aplicación a Aplicaciones.
 - **Linux x86-64** · Da permiso de ejecución al AppImage y ábrelo.
 
+Desde **Smart Rosary → MCP & Skill**, guarda y extrae el ZIP de Codex. Abre `Start.html`. En Linux con Node.js 22+ y Codex CLI ejecuta `node install.cjs`. En una sesión nueva pide `smartrosary_pair` e introduce el código en Ajustes → WebMCP.
+
 Elige el idioma del panel. Conecta el rosario por Bluetooth o USB y confirma el acceso en el dispositivo.
 
 <a id="pt"></a>
@@ -73,6 +83,8 @@ Elige el idioma del panel. Conecta el rosario por Bluetooth o USB y confirma el 
 - **Windows x64** · Executa o ficheiro EXE e segue as instruções.
 - **macOS** · Escolhe arm64 para Apple Silicon ou x64 para Intel. Abre o DMG e arrasta a aplicação para Aplicações.
 - **Linux x86-64** · Dá permissão de execução ao AppImage e abre-o.
+
+Em **Smart Rosary → MCP & Skill**, guarda e extrai o ZIP do Codex. Abre `Start.html`. Em Linux com Node.js 22+ e Codex CLI executa `node install.cjs`. Numa sessão nova pede `smartrosary_pair` e introduz o código em Definições → WebMCP.
 
 Escolhe o idioma do painel. Liga o terço por Bluetooth ou USB e confirma o acesso no dispositivo.
 
@@ -153,6 +165,8 @@ The Electron smoke test uses a temporary profile, simulated device events and
 offline assets. No hardware is needed. The Desktop check in Rosary Lab also
 runs the SD browser fixtures against these packaged pages.
 
+The fourth submodule, [smartrosary-mcp](https://github.com/drlechk/smartrosary-mcp), must match the Dashboard pin. Its bridge and skill are built and tested together. No pairing or client setup runs on launch.
+
 ## Packages and releases
 
 Use `npm run mac` on macOS for Apple Silicon and Intel DMGs, `npm run linux`
@@ -165,7 +179,7 @@ and no notarization. Windows builds lack a publisher certificate.
 [GitHub Actions](.github/workflows/desktop.yml) tests branches and pull requests.
 Only a pushed tag in the exact format `vMAJOR.MINOR.PATCH` (for example
 `v0.1.0`) enables packaging and release publication. The version comes from
-the tag. Linux builds the shared web files once. macOS runs Electron tests.
+the tag. Linux builds the shared web files once. Linux runs the Electron tests using Xvfb.
 Each platform packages those same files on its own runner. A separate job
 publishes the four packages and SHA256SUMS.txt after all checks succeed.
 

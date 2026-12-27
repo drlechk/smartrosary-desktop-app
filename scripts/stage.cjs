@@ -25,6 +25,17 @@ for (const [name, relative] of Object.entries(sources)) {
     const python = path.join(root,'.venv',process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
     if (fs.existsSync(python)) env.PYTHON = python;
   }
+  if (name==='mcp') {
+    const pin = require('../'+sources.dashboard+'/package.json').devDependencies['smartrosary-mcp'];
+    if (!pin.endsWith('/'+provenance[pkg.name].commit)) throw Error('Dashboard and MCP pins differ');
+    for (const args of [['test'],['test','--prefix','bridge'],['run','bundle','--prefix','bridge'],['run','test:bundle','--prefix','bridge']])
+      execFileSync(process.execPath,[process.env.npm_execpath,...args],{cwd,env,stdio:'inherit'});
+    const target=path.join(web,name);
+    fs.mkdirSync(target,{recursive:true});
+    for (const file of ['dist/smartrosary-codex.zip','skills/smartrosary-webmcp.zip','dist/Smart Rosary/server.mjs'])
+      fs.copyFileSync(path.join(cwd,file),path.join(target,path.basename(file)));
+    continue;
+  }
   // Run each independent project's own pipeline, including its compiler and pin checks.
   execFileSync(process.execPath,[process.env.npm_execpath,'run','build'],{cwd,env,stdio:'inherit'});
   const dir = path.join(cwd,'dist');

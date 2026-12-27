@@ -57,6 +57,24 @@ module.exports = async (host,openedLinks) => {
       assert.equal(await run('d===document.getElementById("dashboard").contentDocument'),true);
     }
   }
+  // Use only simulated devices and the smoke profile for public screenshots.
+  async function gallery(doc,selector,page) {
+    if (!process.env.ROSARY_GALLERY) return;
+    for (const lang of ['de','en','es','fr','pl','pt']) {
+      await run('(()=>{const el='+doc+'.querySelector("#'+selector+'");el.value="'+lang+'";el.dispatchEvent(new Event("change"))})()');
+      await until(()=>run(doc+'.documentElement.lang==="'+lang+'"'),lang);
+      for (const mode of ['light','dark']) {
+        if (await run(doc+'.documentElement.dataset.srTheme')!==mode) await run(doc+'.querySelector("#sr-mode").click()');
+        await until(()=>run(doc+'.documentElement.dataset.srTheme==="'+mode+'"'),mode);
+        await delay(460);
+        const img=await host.webContents.capturePage();
+        require('node:fs').writeFileSync(process.env.ROSARY_GALLERY+'/'+lang+'-'+mode+'-'+page+'.png',img.resize({width:1280}).toPNG());
+      }
+    }
+    await run('(()=>{const el='+doc+'.querySelector("#'+selector+'");el.value="de";el.dispatchEvent(new Event("change"));'+doc+'.querySelector("#sr-mode").click()})()');
+    await delay(300);
+  }
+  await gallery('d','langSelect','dashboard');
   await shot('dashboard');
   await run('d.querySelector("#desktopInstaller").click()');
   await until(()=>run('window.i=document.getElementById("installer")?.contentDocument; i?.querySelector("#desktopBack")?.textContent==="← Zurück"'),'installer');
@@ -64,6 +82,7 @@ module.exports = async (host,openedLinks) => {
   assert.equal(await run('i.querySelectorAll("#firmwareHardware option").length'),4);
   assert.equal(await run('!!i.defaultView.navigator.serial && !!i.defaultView.navigator.bluetooth'),true);
   assert.equal(await run('i.defaultView.fetch("firmware/firmware.bin").then(r=>r.arrayBuffer()).then(b=>b.byteLength>100000)'),true);
+  await gallery('i','uiLangSelect','installer');
   for (const [doc,mode] of [['i','dark'],['d','light']]) {
     await run(doc+'.querySelector("#sr-mode").click()');
     await until(async()=>await run('[d,i].every(doc=>doc.documentElement.dataset.srTheme==="'+mode+'" && doc.defaultView.getComputedStyle(doc.documentElement).colorScheme==="'+mode+'")') && nativeTheme.themeSource===mode,'shared '+mode);
@@ -88,5 +107,7 @@ module.exports = async (host,openedLinks) => {
   Menu.getApplicationMenu().getMenuItemById('installer').click();
   await until(()=>run('!i.defaultView.frameElement.hidden'),'menu');
   assert.equal(BrowserWindow.getAllWindows().length,1);
+  await run('i.querySelector("#desktopBack").click()');
+  await require('./mcp.cjs')(host,run,until);
   console.log('Desktop smoke passed');
 };

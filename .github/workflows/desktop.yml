@@ -56,7 +56,7 @@ jobs:
 
   smoke:
     needs: verify
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -70,7 +70,7 @@ jobs:
           name: web
           path: web
       - run: npm ci
-      - run: npm run test:electron
+      - run: xvfb-run -a npm run test:electron
 
   package:
     needs: [verify, smoke]
@@ -79,7 +79,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-15, platform: mac, args: '--mac dmg --arm64 --x64', extension: dmg }
+          - { os: macos-latest, platform: mac, args: '--mac dmg --arm64 --x64', extension: dmg }
           - { os: windows-2025, platform: win, args: '--win nsis --x64', extension: exe }
           - { os: ubuntu-24.04, platform: linux, args: '--linux AppImage --x64', extension: AppImage }
     runs-on: ${{ matrix.os }}

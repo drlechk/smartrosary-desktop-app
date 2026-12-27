@@ -101,3 +101,11 @@ test('chooser rejects wrong senders and unplugged ports and cancels on teardown'
   wc.emit('destroyed');
   assert.deepEqual(replies,['test','']);
 });
+
+test('MCP exports stay private to the application menu and match the pinned skill',()=>{
+  const {mcp}=require('../package.json').smartrosarySources;
+  for (const [file,dir] of [['smartrosary-codex.zip','dist'],['smartrosary-webmcp.zip','skills']]) {
+    assert.ok(fs.readFileSync(path.join(mcp,dir,file)).equals(fs.readFileSync('web/mcp/'+file)));
+    assert.equal(asset('web',base+'mcp/'+file),undefined);
+  }
+});

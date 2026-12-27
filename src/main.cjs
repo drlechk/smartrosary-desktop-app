@@ -85,6 +85,13 @@ function menu(lang='en') {
     {label:'Smart Rosary', submenu:[
       {label:dashboard, accelerator:'CmdOrCtrl+1', click:()=>open('dashboard')},
       {id:'installer', label:installer, accelerator:'CmdOrCtrl+2', click:()=>open('installer')},
+      {id:'mcp',label:'MCP && Skill',submenu:['smartrosary-codex.zip','smartrosary-webmcp.zip'].map(name=>({
+        label:name,click:async()=>{
+          const {filePath,canceled}=await dialog.showSaveDialog(host,{defaultPath:path.join(app.getPath('downloads'),name),filters:[{name:'ZIP',extensions:['zip']}]});
+          if (!canceled && filePath) await require('node:fs/promises').copyFile(path.join(root,'mcp',name),filePath)
+            .catch(error=>dialog.showErrorBox('Smart Rosary',error.message));
+        }
+      }))},
       {id:'downloads',label:downloads,click:()=>navigate('https://github.com/drlechk/smartrosary-desktop-app/releases')},
       {type:'separator'}, {role:'close'}, ...(!mac ? [{role:'quit'}] : [])
     ]},
@@ -119,8 +126,18 @@ app.whenReady().then(async () => {
     if (smoke || !allowNetwork(request)) return new Response(null,{status:403});
     return net.fetch(request,{bypassCustomProtocolHandlers:true,redirect:'error',credentials:'omit'});
   });
-  ses.webRequest.onBeforeRequest({urls:['ws://*/*','wss://*/*']}, (details,done)=>
-    done({cancel:smoke || details.url !== 'ws://192.168.4.1:8766/updates'}));
+  // A normal web page on localhost must never be treated as this packaged Dashboard.
+  ses.webRequest.onBeforeSendHeaders({urls:['ws://*/*','wss://*/*']}, (details,done)=>{
+    const {url,frame,webContents,requestHeaders}=details;
+    if (url==='ws://192.168.4.1:8766/updates') return done({cancel:smoke});
+    if (!trusted(webContents) || frame?.parent!==webContents.mainFrame ||
+        frame.url.split(/[?#]/)[0]!==base+'dashboard/' ||
+        !/^ws:\x2f\x2f127\.0\.0\.1:\d{4,5}\/smartrosary$/.test(url) ||
+        +new URL(url).port<1024 || requestHeaders.Origin!==new URL(base).origin)
+      return done({cancel:true});
+    requestHeaders.Origin='smartrosary://desktop';
+    done({requestHeaders});
+  });
   ipcMain.on('theme', ({sender}, theme) => {
     if (trusted(sender) && ['dark','light'].includes(theme)) nativeTheme.themeSource = theme;
   });
