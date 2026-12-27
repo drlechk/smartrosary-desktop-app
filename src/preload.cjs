@@ -77,3 +77,9 @@ ipcRenderer.on('chooser', (_event, kind, token, labels) => {
   option(cancel,-1);
   content.lastChild.focus();
 });
+
+window.addEventListener('DOMContentLoaded',()=>{
+  const sendLanguage=()=>ipcRenderer.send('language',document.documentElement.lang);
+  new MutationObserver(sendLanguage).observe(document.documentElement,{attributeFilter:['lang']});
+  sendLanguage();
+});

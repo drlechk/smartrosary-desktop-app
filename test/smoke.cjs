@@ -41,6 +41,9 @@ module.exports = async (host,openedLinks) => {
   }
   await run('d.querySelector("#langSelect").value="de";d.querySelector("#langSelect").dispatchEvent(new Event("change"))');
   await until(()=>run('d.documentElement.lang==="de"'),'language');
+  await until(()=>Menu.getApplicationMenu().getMenuItemById('downloads').label==='Downloads und Installation','localized desktop menu');
+  Menu.getApplicationMenu().getMenuItemById('downloads').click();
+  assert.equal(openedLinks.at(-1),'https://github.com/drlechk/smartrosary-desktop-app/releases');
   const version='Smart Rosary Desktop · v'+require('../package.json').version;
   assert.deepEqual(await run('Array.from(d.querySelectorAll(".desktop-version"),el=>el.textContent)'),[version,version]);
   for (const footer of ['.splash-footer','footer.footer']) {

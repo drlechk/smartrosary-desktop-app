@@ -37,7 +37,7 @@ function navigate(value) {
   const target = route(value);
   if (target?.page) open(target.page, target);
   else if (target?.external && smoke) openedLinks.push(target.external);
-  else if (target?.external) shell.openExternal(target.external).catch(() => dialog.showErrorBox('Smart Rosary','Cannot open link.'));
+  else if (target?.external) shell.openExternal(target.external).catch(() => dialog.showErrorBox('Smart Rosary',menuLabels[locale][3]));
 }
 
 function createWindow() {
@@ -68,12 +68,24 @@ async function open(page, {search='',hash=''} = {}) {
   host.webContents.send('page', {page,search,hash});
 }
 
-function menu() {
+const menuLabels={
+  de:['Dashboard','Installer','Downloads und Installation','Link konnte nicht geöffnet werden.'],
+  en:['Dashboard','Installer','Downloads and installation','Cannot open link.'],
+  pl:['Panel','Instalator','Pobieranie i instalacja','Nie można otworzyć odnośnika.'],
+  fr:['Tableau de bord','Installation','Téléchargement et installation','Impossible d’ouvrir le lien.'],
+  es:['Panel','Instalador','Descargas e instalación','No se puede abrir el enlace.'],
+  pt:['Painel','Instalador','Transferências e instalação','Não foi possível abrir a ligação.']
+};
+let locale='en';
+function menu(lang='en') {
+  locale=Object.hasOwn(menuLabels,lang)?lang:'en';
+  const [dashboard,installer,downloads]=menuLabels[locale];
   const template = [
     ...(mac ? [{role:'appMenu'}] : []),
     {label:'Smart Rosary', submenu:[
-      {label:'Dashboard', accelerator:'CmdOrCtrl+1', click:()=>open('dashboard')},
-      {id:'installer', label:'Installer', accelerator:'CmdOrCtrl+2', click:()=>open('installer')},
+      {label:dashboard, accelerator:'CmdOrCtrl+1', click:()=>open('dashboard')},
+      {id:'installer', label:installer, accelerator:'CmdOrCtrl+2', click:()=>open('installer')},
+      {id:'downloads',label:downloads,click:()=>navigate('https://github.com/drlechk/smartrosary-desktop-app/releases')},
       {type:'separator'}, {role:'close'}, ...(!mac ? [{role:'quit'}] : [])
     ]},
     {role:'editMenu'},
@@ -156,7 +168,10 @@ app.whenReady().then(async () => {
       return ['port','layout','tool','device'].includes(error.message)?error.message:'invalid';
     } finally { selection=null;writing=false; }
   });
-  menu();
+  ipcMain.on('language',({sender,senderFrame},lang)=>{
+    if (trusted(sender) && senderFrame===sender.mainFrame && typeof lang==='string' && locale!==lang) menu(lang);
+  });
+  menu(app.getLocale().split('-')[0]);
   await createWindow();
   app.on('activate',()=>{ if (!host) createWindow(); });
   if (smoke) {

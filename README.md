@@ -1,5 +1,83 @@
 # Smart Rosary Desktop
 
+[**Downloads · Releases**](https://github.com/drlechk/smartrosary-desktop-app/releases)
+
+[Deutsch](#de) · [English](#en) · [Polski](#pl) · [Français](#fr) · [Español](#es) · [Português](#pt)
+
+<a id="de"></a>
+
+## Deutsch
+
+[Öffne die Releases und wähle die Datei für deinen Computer.](https://github.com/drlechk/smartrosary-desktop-app/releases)
+
+- **Windows x64** · Starte die EXE und folge dem Installationsassistenten.
+- **macOS** · Wähle arm64 für Apple Silicon oder x64 für Intel. Öffne das DMG und ziehe die App nach Programme.
+- **Linux x86-64** · Markiere das AppImage als ausführbar und öffne es.
+
+Wähle im Dashboard deine Sprache und verbinde den Rosary per Bluetooth oder USB. Bestätige den Zugriff am Gerät.
+
+<a id="en"></a>
+
+## English
+
+[Open Releases and choose the file for your computer.](https://github.com/drlechk/smartrosary-desktop-app/releases)
+
+- **Windows x64** · Run the EXE and follow the setup wizard.
+- **macOS** · Choose arm64 for Apple Silicon or x64 for Intel. Open the DMG and drag the app into Applications.
+- **Linux x86-64** · Make the AppImage executable and open it.
+
+Choose your language in the Dashboard. Connect over Bluetooth or USB and confirm access on the rosary.
+
+<a id="pl"></a>
+
+## Polski
+
+[Otwórz listę wydań i wybierz plik dla swojego komputera.](https://github.com/drlechk/smartrosary-desktop-app/releases)
+
+- **Windows x64** · Uruchom plik EXE i postępuj zgodnie z instrukcjami.
+- **macOS** · Wybierz arm64 dla Apple Silicon lub x64 dla procesora Intel. Otwórz DMG i przeciągnij aplikację do folderu Aplikacje.
+- **Linux x86-64** · Nadaj plikowi AppImage prawo do uruchamiania i otwórz go.
+
+Wybierz język w panelu. Połącz różaniec przez Bluetooth lub USB i potwierdź dostęp na urządzeniu.
+
+<a id="fr"></a>
+
+## Français
+
+[Ouvrez la liste des versions et choisissez le fichier pour votre ordinateur.](https://github.com/drlechk/smartrosary-desktop-app/releases)
+
+- **Windows x64** · Lancez le fichier EXE et suivez les instructions.
+- **macOS** · Choisissez arm64 pour Apple Silicon ou x64 pour Intel. Ouvrez le DMG et glissez l’application dans Applications.
+- **Linux x86-64** · Rendez le fichier AppImage exécutable et ouvrez-le.
+
+Sélectionnez la langue du tableau de bord. Connectez le chapelet par Bluetooth ou USB et autorisez l’accès sur l’appareil.
+
+<a id="es"></a>
+
+## Español
+
+[Abre la lista de versiones y elige el archivo para tu equipo.](https://github.com/drlechk/smartrosary-desktop-app/releases)
+
+- **Windows x64** · Ejecuta el archivo EXE y sigue las instrucciones.
+- **macOS** · Elige arm64 para Apple Silicon o x64 para Intel. Abre el DMG y arrastra la aplicación a Aplicaciones.
+- **Linux x86-64** · Da permiso de ejecución al AppImage y ábrelo.
+
+Elige el idioma del panel. Conecta el rosario por Bluetooth o USB y confirma el acceso en el dispositivo.
+
+<a id="pt"></a>
+
+## Português
+
+[Abre a lista de versões e escolhe o ficheiro para o teu computador.](https://github.com/drlechk/smartrosary-desktop-app/releases)
+
+- **Windows x64** · Executa o ficheiro EXE e segue as instruções.
+- **macOS** · Escolhe arm64 para Apple Silicon ou x64 para Intel. Abre o DMG e arrasta a aplicação para Aplicações.
+- **Linux x86-64** · Dá permissão de execução ao AppImage e abre-o.
+
+Escolhe o idioma do painel. Liga o terço por Bluetooth ou USB e confirma o acesso no dispositivo.
+
+## Desktop
+
 The Smart Rosary Dashboard, Installer and File Manager run in one Electron window.
 Choose **Installer** on the welcome screen or the pinned navigation bar.
 **← Back** returns to the Dashboard. Use **⌘1 / ⌘2** on macOS and **Ctrl+1 / Ctrl+2**

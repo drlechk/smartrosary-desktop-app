@@ -138,4 +138,13 @@ jobs:
           done
           sha256sum SmartRosary-* > SHA256SUMS.txt
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "Smart Rosary $VERSION" --generate-notes SmartRosary-* SHA256SUMS.txt
+            --title "Smart Rosary $VERSION" --notes "[Deutsch · English · Polski · Français · Español · Português](https://github.com/$GITHUB_REPOSITORY#readme)
+
+          | Platform | File |
+          |---|---|
+          | Windows 64-bit | [Setup](https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/SmartRosary-$VERSION-win-x64.exe) |
+          | macOS Apple Silicon | [DMG arm64](https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/SmartRosary-$VERSION-mac-arm64.dmg) |
+          | macOS Intel | [DMG x64](https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/SmartRosary-$VERSION-mac-x64.dmg) |
+          | Linux 64-bit | [AppImage](https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/SmartRosary-$VERSION-linux-x86_64.AppImage) |
+
+          The Mac builds are ad hoc signed and not notarized. Windows setup has no publisher certificate. SHA256SUMS.txt covers all four packages." SmartRosary-* SHA256SUMS.txt
