@@ -56,7 +56,8 @@ jobs:
 
   smoke:
     needs: verify
-    runs-on: macos-15
+    if: github.ref_type != 'tag'
+    runs-on: macos-15-intel
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -73,16 +74,17 @@ jobs:
       - run: npm run test:electron
 
   package:
-    needs: [verify, smoke]
+    needs: verify
     if: github.event_name == 'push' && github.ref_type == 'tag' && needs.verify.outputs.version != ''
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-latest, platform: mac, args: '--mac dmg --arm64 --x64', extension: dmg }
+          - { os: macos-15-intel, platform: mac, args: '--mac dmg --arm64 --x64', extension: dmg }
           - { os: windows-2025, platform: win, args: '--win nsis --x64', extension: exe }
           - { os: ubuntu-24.04, platform: linux, args: '--linux AppImage --x64', extension: AppImage }
-    runs-on: ${{ matrix.os }}
+    # Optional one-job Mac override for a trusted release tag. Keep all PRs hosted.
+    runs-on: ${{ matrix.platform == 'mac' && vars.SMARTROSARY_RELEASE_MAC || matrix.os }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -96,6 +98,8 @@ jobs:
           name: web
           path: web
       - run: npm ci
+      - if: matrix.platform == 'mac'
+        run: npm run test:electron
       - run: npm run tools -- ${{ matrix.platform }}
       - name: Package tested sources
         shell: bash

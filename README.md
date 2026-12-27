@@ -103,7 +103,7 @@ the sun or moon button. The choice is shared and persists across restarts.
 - Choose the USB port that appears when you plug in the Rosary, often USB JTAG/Serial or usbmodem. For Bluetooth look for the matching rosary-… name. Confirm access on the device.
 - Opening the Installer leaves a connected Dashboard session intact. On an installation action with the same transport, the Dashboard stops polling, revokes its WebMCP session and releases the selected device. The Installer reopens that exact port or GATT device for its own protocol. A device approval may be required again. After transfer, reconnect in the Dashboard. Never interrupt a write.
 - If the device is unavailable or you change transports, select the device in the chooser. Check the board and orientation before flashing. ESP32-C3 uses Bluetooth for Dashboard access. USB installation is separate. A full erase deletes user data.
-- The build ships the selected firmware, language, intention, wallpaper and audio packages. Optional online audio and wallpaper libraries need Internet access. Help links open in your default browser. Use the [official Dashboard](https://drlechk.github.io/smartrosary-dashboard/) for its origin-restricted WebMCP bridge. The desktop app does not open a local listening port.
+- The build ships the selected firmware, language, intention, wallpaper and audio packages. Optional online audio and wallpaper libraries need Internet access. Help links open in your default browser. Use Smart Rosary → MCP & Skill for the bundled bridge and setup instructions. The desktop app does not open a local listening port.
 
 ## Native USB installation
 
@@ -195,3 +195,7 @@ their third-party notices. Electron and Chromium include their own licenses.
 ## [Smart Rosary Desktop downloads](https://drlechk.github.io/smartrosary-desktop-app/)
 
 Pages is built from public GitHub Releases. The Desktop workflow completion triggers a rebuild after tag publication, including releases made with the Actions token. Drafts and prereleases are excluded. The newest stable version with all four downloads and a checksum is featured. The footer records the deployment build time in UTC. Set ROSARY_GALLERY to a temporary directory when running the Electron smoke test to capture the six languages in both themes.
+
+### macOS release runner
+
+By default GitHub hosts the builds. The tagged macOS package job runs the Electron smoke test and builds both architectures. During a hosted capacity outage, a maintainer can temporarily set the repository variable `SMARTROSARY_RELEASE_MAC` to a unique label on a single-use runner for this repository. Queue only a reviewed tag, remove the override after scheduling, and stop the runner after one job. Avoid persistent personal runners on public projects. Branches and pull requests always use hosted runners.
