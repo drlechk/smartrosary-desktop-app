@@ -6,7 +6,7 @@ a{color:var(--sr-blue);font-weight:750;text-decoration:none}
 a:hover{text-decoration:underline;text-underline-offset:4px}
 header>a{color:var(--sr-ink);font-size:20px;gap:8px;margin-right:auto}
 select{font:inherit;font-weight:bold;border:1px solid var(--sr-line);padding:9px;border-radius:12px;background:var(--sr-card);color:inherit}
-.sky{background:var(--sr-soft) var(--sr-sky) center/cover;padding:clamp(48px,7vw,98px) 0}
+.sky{--sr-sky:url(design/sky.svg);background:var(--sr-soft) var(--sr-sky) center/cover;padding:clamp(48px,7vw,98px) 0}
 strong{font-size:13px;letter-spacing:.14em;color:var(--sr-blue)}
 h1,h2{font:400 clamp(44px,6.5vw,84px)/1.07 Baskerville,Georgia,serif;letter-spacing:-.04em;margin:15px 0}
 .sky p{font-size:clamp(17px,2vw,21px);line-height:1.55;max-width:620px}
@@ -27,3 +27,4 @@ li{padding:14px 0;border-top:1px solid var(--sr-line)}
 footer{padding:26px 0;font-size:14px}
 @media(max-width:900px){.platforms{grid-template-columns:1fr}nav{display:none}}
 @media(max-width:720px){.gallery{grid-template-columns:1fr}header>a{font-size:16px}header{gap:6px}header img{width:30px;height:30px}}
+html[data-sr-theme="dark"] .sky{--sr-sky:url(design/night.svg)}

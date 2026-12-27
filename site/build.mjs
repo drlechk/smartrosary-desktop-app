@@ -53,7 +53,7 @@ ${tile('Linux',linux,link(3,'AppImage · x86-64'))}</div>
 <footer><span>${deployed} · <time datetime="${stamp.toISOString()}">${date(stamp,true)} UTC</time></span><a href="${repo}">GitHub ↗</a></footer></body></html>`;
 }
 
-if(resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const history=releases(JSON.parse(readFileSync(process.argv[2])));
  const output=process.argv[3]||'_site', stamp=new Date();
  mkdirSync(output+'/design',{recursive:true});
