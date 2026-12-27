@@ -44,7 +44,26 @@ function handoff(dashboard) {
       };
     }
   }
+  // The pagehide event alone cannot keep an Electron renderer alive for X.
+  // Let the Dashboard stop its own timers and revoke its WebMCP session first.
+  async function release() {
+    const port = selected?.kind === 'USB' && selected.device;
+    if (!port || !port.readable || transferring) return;
+    const button = connected();
+    if (!button) return;
+    transferring = true;
+    try {
+      let requested = false;
+      for (let i=0; i<60 && port.readable; i++) {
+        if (!requested && !button.disabled && button.dataset.connected === 'true') {
+          requested = true;
+          button.click();
+        }
+        await new Promise(resolve=>setTimeout(resolve,50));
+      }
+    } finally { transferring=false; }
+  }
   install(dashboard,true);
-  return {kind, session:()=>selected, attach:frame=>install(frame,false)};
+  return {kind, release, session:()=>selected, attach:frame=>install(frame,false)};
 }
 if (typeof module !== 'undefined') module.exports = handoff;

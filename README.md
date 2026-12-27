@@ -135,6 +135,8 @@ the sun or moon button. The choice is shared and persists across restarts.
 - If the device is unavailable or you change transports, select the device in the chooser. Check the board and orientation before flashing. ESP32-C3 uses Bluetooth for Dashboard access. USB installation is separate. A full erase deletes user data.
 - The build ships the selected firmware, language, intention, wallpaper and audio packages. Optional online audio and wallpaper libraries need Internet access. Help links open in your default browser. Use Smart Rosary → MCP & Skill for the bundled bridge and setup instructions. The desktop app does not open a local listening port.
 
+A USB Dashboard connection reserves the device until disconnect. If a brief Bluetooth read is in progress, the app waits and retries only a rejected session opening on the same port. A missing opening acknowledgement is checked with a ping. No settings, flash or consent messages are replayed. Keep the cable connected when closing the window so the final disconnect can finish. If a client lost the link, firmware 2.20 may retain its previous session for 45 seconds. Avoid concurrent attempts from Companion, Home Assistant and another Dashboard.
+
 ## Native USB installation
 
 The desktop host replaces the ESP Web Tools button implementation with a

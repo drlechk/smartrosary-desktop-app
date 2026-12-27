@@ -141,8 +141,11 @@ jobs:
             test -s "SmartRosary-$VERSION-$suffix"
           done
           sha256sum SmartRosary-* > SHA256SUMS.txt
+          NOTES=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA" --jq '.commit.message | split("\n")[0]')
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "Smart Rosary $VERSION" --notes "[Deutsch · English · Polski · Français · Español · Português](https://github.com/$GITHUB_REPOSITORY#readme)
+            --title "Smart Rosary $VERSION" --notes "$NOTES
+
+          [Deutsch · English · Polski · Français · Español · Português](https://github.com/$GITHUB_REPOSITORY#readme)
 
           | Platform | File |
           |---|---|

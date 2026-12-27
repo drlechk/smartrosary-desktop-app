@@ -50,7 +50,27 @@ function createWindow() {
       preload:path.join(__dirname,'preload.cjs'), devTools:!app.isPackaged}
   });
   const wc = host.webContents;
-  host.on('close',event=>{ if (writing) event.preventDefault(); });
+  const current = host;
+  let draining = false, drained = false;
+  current.on('close', event=>{
+    if (drained) return;
+    event.preventDefault();
+    if (writing || draining) return;
+    draining = true;
+    // Keep the frame alive for the final USB acknowledgement. A crashed
+    // renderer or unplugged device must never trap the user in this window.
+    const finish = ()=>{
+      if (drained || current.isDestroyed()) return;
+      clearTimeout(deadline);
+      if (writing) { draining = false; return; }
+      drained = true;
+      if (quitting) app.quit();
+      else current.close();
+    };
+    const deadline = setTimeout(finish,3500);
+    if (!trusted(wc) || wc.isCrashed()) return finish();
+    wc.executeJavaScript('connection?.release()').then(finish,finish);
+  });
   host.on('closed',()=>{ host=null; selection=null; });
   host.once('ready-to-show',()=>{ if (!smoke) host.show(); });
   wc.setWindowOpenHandler(({url}) => { navigate(url); return {action:'deny'}; });
@@ -102,6 +122,11 @@ function menu(lang='en') {
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
 
+let quitting=false;
+app.on('before-quit',event=>{
+  if (writing) { event.preventDefault(); return; }
+  quitting=true;
+});
 app.whenReady().then(async () => {
   const ses = session.defaultSession;
   // The firmware accepts localhost Dashboard origins. Electron serves this

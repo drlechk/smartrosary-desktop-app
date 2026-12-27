@@ -55,6 +55,13 @@ for (const kind of ['USB','Bluetooth']) {
     return {link,button,installer,device,activate:()=>dashboard.navigator[api][method](),take:()=>installer.navigator[api][method]()};
   }
 
+  test(kind+' on window close only drains a live serial session',async()=>{
+    const f=fixture();
+    await f.activate();
+    await Promise.all([f.link.release(),f.link.release()]);
+    assert.equal(f.link.kind(),kind==='USB'?null:kind);
+    if(kind==='USB')assert.equal(f.device.readable,null);
+  });
   test(kind+' waits for release and hands off exactly the selected object once',async()=>{
     const f=fixture();
     await f.activate();
