@@ -137,14 +137,14 @@ npm start
 ```
 
 `npm run sources:install` initializes the Git submodules recursively and installs
-their lockfiles. The three top-level dependencies are listed in [.gitmodules](.gitmodules).
+their lockfiles. The four top-level dependencies are listed in [.gitmodules](.gitmodules).
 Start and build always run each project's own build from the checked-out
 sources. The app embeds the resulting pages without modifying their code.
 The web projects keep their own release histories. The package keeps the current
 OTA ZIP, excludes superseded ZIPs and records the source revisions in
 `web/sources.json`. Set PYTHON to override the local interpreter.
 
-Use `npm run sources:update` to fetch the latest main commits of the three
+Use `npm run sources:update` to fetch the latest main commits of the four
 projects. This respects the Installer's nested pins. Review the Git differences,
 rebuild, test and commit the gitlink changes together. Dependabot also proposes
 weekly submodule updates. A release always uses the tagged revisions.
@@ -191,3 +191,7 @@ executable distributed under its own GPL license. The native directory
 contains the license and the [corresponding source](https://github.com/espressif/esptool/tree/v5.7.0)
 reference. The bundled projects include
 their third-party notices. Electron and Chromium include their own licenses.
+
+## [Smart Rosary Desktop downloads](https://drlechk.github.io/smartrosary-desktop-app/)
+
+Pages is built from public GitHub Releases. The Desktop workflow completion triggers a rebuild after tag publication, including releases made with the Actions token. Drafts and prereleases are excluded. The newest stable version with all four downloads and a checksum is featured. The footer records the deployment build time in UTC. Set ROSARY_GALLERY to a temporary directory when running the Electron smoke test to capture the six languages in both themes.
