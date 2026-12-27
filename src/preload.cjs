@@ -1,4 +1,5 @@
 const {ipcRenderer,contextBridge} = require('electron');
+contextBridge.exposeInMainWorld('desktopUpdate',()=>ipcRenderer.invoke('desktop-update'));
 contextBridge.exposeInMainWorld('desktopVersion',
   process.argv.find(arg=>arg.startsWith('--rosary-version='))?.split('=')[1]);
 contextBridge.exposeInMainWorld('desktopUSB',{

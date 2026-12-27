@@ -1,10 +1,12 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 test('Pages selects complete published releases, with separate downloads and all screenshots',async()=>{
- const {releases,render,repo,suffixes}=await import('../site/build.mjs');
+ const {releases,render,repo,suffixes,latestRelease}=await import('../site/build.mjs');
  const create=v=>({tag_name:'v'+v,published_at:'2026-12-27T18:00:00Z',assets:[...suffixes.map(end=>'SmartRosary-'+v+'-'+end),'SHA256SUMS.txt'].map(name=>({name,size:1,browser_download_url:repo+'/releases/download/v'+v+'/'+name}))});
  const history=releases([[create('0.1.9'),{...create('0.2.0'),draft:true}],[create('0.1.10'),{...create('0.2.1'),prerelease:true},{...create('0.1.11'),assets:[]}]]);
  assert.equal(history.length,3);
+ assert.equal(latestRelease(history).tag,'v0.1.10');
+ assert.equal(latestRelease([]),undefined);
  for(const lang of ['de','en','fr','es','pt','pl']){
   const html=render(lang,history,new Date());
   assert.equal(html.split('/download/v0.1.10/').length,6);

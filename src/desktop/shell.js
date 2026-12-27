@@ -18,6 +18,45 @@ function theme(doc) {
   }
 }
 
+const updateLabels={
+  de:['Desktop-Update verfügbar','Zum Download','Schließen'],
+  en:['Desktop update available','View download','Dismiss'],
+  fr:['Mise à jour de Desktop disponible','Télécharger','Fermer'],
+  pl:['Dostępna aktualizacja Desktop','Pobierz','Zamknij'],
+  es:['Actualización de Desktop disponible','Descargar','Cerrar'],
+  pt:['Atualização do Desktop disponível','Transferir','Fechar'],
+  it:['Aggiornamento Desktop disponibile','Scarica','Chiudi'],
+  la:['Nova versio Desktop praesto est','Depone','Claude']
+};
+function updateBanner(doc) {
+  const banner=doc.createElement('div'), label=doc.createElement('strong');
+  const link=doc.createElement('a'), close=doc.createElement('button');
+  banner.id='desktopUpdate';
+  banner.setAttribute('role','status');
+  link.target='_blank';
+  link.rel='noopener noreferrer';
+  close.type='button';
+  close.textContent='×';
+  close.onclick=()=>banner.remove();
+  banner.append(label,link,close);
+  let latest;
+  function translate() {
+    if(!latest) return;
+    const [available,download,dismiss]=updateLabels[doc.documentElement.lang]||updateLabels.en;
+    label.textContent=available+' · v'+latest;
+    link.textContent=download+' ↗';
+    close.setAttribute('aria-label',dismiss);
+  }
+  window.desktopUpdate().then(version=>{
+    if(!version) return;
+    latest=version;
+    link.href='https://github.com/drlechk/smartrosary-desktop-app/releases/tag/v'+latest;
+    translate();
+    doc.getElementById('dashboardSplash').prepend(banner);
+  }).catch(()=>{});
+  return translate;
+}
+
 function dashboard(doc) {
   connection = handoff(doc.defaultView);
   doc.defaultView.navigator.serial?.addEventListener('disconnect',()=>desktopUSB.unplug());
@@ -28,6 +67,16 @@ function dashboard(doc) {
     html[data-site] body > header.sr-mast {position:sticky;top:0;z-index:1000}
     html[data-site] body > nav.sr-tabs {position:sticky;top:var(--desktop-head);z-index:999;background:var(--sr-page)}
     html[data-site] {scroll-padding-top:calc(var(--desktop-head) + var(--desktop-tabs) + 10px)}
+    #desktopUpdate {display:none}
+    #dashboardSplash[data-phase="idle"] #desktopUpdate {
+      position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-content:center;
+      gap:14px;min-height:44px;background:#124e84;color:white;font:14px/1.3 system-ui;
+      padding:0 12px;text-align:center;z-index:2}
+    [data-sr-theme="dark"] #dashboardSplash[data-phase="idle"] #desktopUpdate {background:#bbdeff;color:#092949}
+    #desktopUpdate a {color:inherit;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+    #desktopUpdate button {background:none;border:0;color:inherit;font:23px system-ui;cursor:pointer;width:40px;height:40px}
+    #dashboardSplash[data-phase="idle"]:has(#desktopUpdate) #splashTools {top:56px}
+    #dashboardSplash[data-phase="idle"]:has(#desktopUpdate) .splash-center {padding-top:120px}
     #desktopInstaller {display:inline-flex;align-items:center;color:inherit;text-decoration:none;
       font:600 15px system-ui;padding:0 16px;min-height:42px;border-radius:26px;
       border:1px solid color-mix(in srgb,currentColor 32%,transparent)}
@@ -50,7 +99,11 @@ function dashboard(doc) {
   });
   doc.querySelector('#splashTools').prepend(links[0]);
   nav.querySelector('.sr-help').before(links[1]);
-  return words=>links.forEach(link=>{link.textContent=words[0];});
+  const translateUpdate=updateBanner(doc);
+  return words=>{
+    links.forEach(link=>{link.textContent=words[0];});
+    translateUpdate();
+  };
 }
 
 const usbErrors={

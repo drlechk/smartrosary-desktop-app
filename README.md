@@ -8,6 +8,8 @@
 
 ## Deutsch
 
+Beim Start prüft die App über GitHub Pages, ob eine neuere stabile Desktop-Version verfügbar ist. Der Hinweis öffnet die Downloads im Browser. Die Installation bleibt manuell.
+
 [**Hinweise zum ersten Start**](https://drlechk.github.io/smartrosary-desktop-app/de.html) · Der Wortlaut hängt von der Systemversion ab. Bestätige nur, wenn die Datei aus dem offiziellen Release stammt und die SHA-256-Prüfsumme stimmt. Bei einer Malware- oder Beschädigungswarnung abbrechen.
 
 - **Windows** · Bei „Der Computer wurde durch Windows geschützt“ im SmartScreen-Dialog „Weitere Informationen“ → „Trotzdem ausführen“ wählen. Die Benutzerkontensteuerung kann danach „Unbekannter Herausgeber“ anzeigen.
@@ -26,6 +28,8 @@ Wähle im Dashboard deine Sprache und verbinde den Rosary per Bluetooth oder USB
 <a id="en"></a>
 
 ## English
+
+At startup the app checks GitHub Pages for a newer stable desktop release. The banner opens the downloads in your browser. Installation is manual.
 
 [**First launch**](https://drlechk.github.io/smartrosary-desktop-app/en.html) · Wording varies by OS version. Only confirm if the file is from the official release and its SHA-256 matches. Stop if warned about malware or damage.
 
@@ -46,6 +50,8 @@ Choose your language in the Dashboard. Connect over Bluetooth or USB and confirm
 
 ## Polski
 
+Przy uruchomieniu aplikacja sprawdza w GitHub Pages, czy jest nowsza stabilna wersja Desktop. Baner otwiera stronę pobierania w przeglądarce. Aktualizację instaluje się ręcznie.
+
 [**Pierwsze uruchomienie**](https://drlechk.github.io/smartrosary-desktop-app/pl.html) · Tekst zależy od wersji systemu. Potwierdź tylko wtedy, gdy plik pochodzi z oficjalnego wydania i suma SHA-256 jest zgodna. Przerwij, jeśli pojawi się ostrzeżenie o złośliwym oprogramowaniu lub uszkodzeniu.
 
 - **Windows** · „System Windows ochronił ten komputer” lub „Nieznany wydawca”. W SmartScreen wybierz Więcej informacji → Uruchom mimo to.
@@ -64,6 +70,8 @@ Wybierz język w panelu. Połącz różaniec przez Bluetooth lub USB i potwierd�
 <a id="fr"></a>
 
 ## Français
+
+Au démarrage, l’application recherche sur GitHub Pages une version stable plus récente de Desktop. Le bandeau ouvre les téléchargements dans le navigateur. L’installation reste manuelle.
 
 [**Premier démarrage**](https://drlechk.github.io/smartrosary-desktop-app/fr.html) · Le texte varie selon le système. Ne confirme que si le fichier provient de la version officielle et que son SHA-256 correspond. Arrête en cas d’alerte de logiciel malveillant ou de fichier endommagé.
 
@@ -84,6 +92,8 @@ Sélectionnez la langue du tableau de bord. Connectez le chapelet par Bluetooth 
 
 ## Español
 
+Al iniciar, la aplicación comprueba en GitHub Pages si hay una versión estable más reciente de Desktop. El aviso abre las descargas en el navegador. La instalación es manual.
+
 [**Primer inicio**](https://drlechk.github.io/smartrosary-desktop-app/es.html) · El texto depende de la versión del sistema. Confirma solo si el archivo es de la versión oficial y coincide el SHA-256. Cancela si aparece una advertencia de malware o de archivo dañado.
 
 - **Windows** · «Windows protegió su PC» o «Editor desconocido». En SmartScreen, elige Más información → Ejecutar de todas formas.
@@ -102,6 +112,8 @@ Elige el idioma del panel. Conecta el rosario por Bluetooth o USB y confirma el 
 <a id="pt"></a>
 
 ## Português
+
+Ao iniciar, a aplicação verifica no GitHub Pages se há uma versão estável mais recente do Desktop. O aviso abre as transferências no navegador. A instalação é manual.
 
 [**Primeira abertura**](https://drlechk.github.io/smartrosary-desktop-app/pt.html) · O texto varia conforme a versão do sistema. Confirma apenas se o ficheiro for da versão oficial e o SHA-256 corresponder. Cancela se houver um alerta de software malicioso ou ficheiro danificado.
 

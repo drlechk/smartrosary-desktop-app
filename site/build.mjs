@@ -4,6 +4,14 @@ import {resolve} from 'node:path';
 
 export const repo='https://github.com/drlechk/smartrosary-desktop-app';
 export const suffixes=['mac-arm64.dmg','mac-x64.dmg','win-x64.exe','linux-x86_64.AppImage'];
+const updateNotes={
+  "de": "Beim Start prüft die App über GitHub Pages, ob eine neuere stabile Desktop-Version verfügbar ist. Der Hinweis öffnet die Downloads im Browser. Die Installation bleibt manuell.",
+  "en": "At startup the app checks GitHub Pages for a newer stable desktop release. The banner opens the downloads in your browser. Installation is manual.",
+  "pl": "Przy uruchomieniu aplikacja sprawdza w GitHub Pages, czy jest nowsza stabilna wersja Desktop. Baner otwiera stronę pobierania w przeglądarce. Aktualizację instaluje się ręcznie.",
+  "fr": "Au démarrage, l’application recherche sur GitHub Pages une version stable plus récente de Desktop. Le bandeau ouvre les téléchargements dans le navigateur. L’installation reste manuelle.",
+  "es": "Al iniciar, la aplicación comprueba en GitHub Pages si hay una versión estable más reciente de Desktop. El aviso abre las descargas en el navegador. La instalación es manual.",
+  "pt": "Ao iniciar, a aplicação verifica no GitHub Pages se há uma versão estável mais recente do Desktop. O aviso abre as transferências no navegador. A instalação é manual."
+};
 const tour={
   "de": [
     "Statistik",
@@ -161,9 +169,12 @@ export function releases(input){
     }).sort((a,b)=>b.tag.slice(1).localeCompare(a.tag.slice(1),'en',{numeric:true}));
 }
 
+export function latestRelease(history){
+ return history.find(r=>r.complete);
+}
 export function render(lang,history,stamp){
  const [download,log,shots,deployed,lead,mac,win,linux,help,mode,installer]=locales[lang];
- const latest=history.find(r=>r.complete);
+ const latest=latestRelease(history);
  const date=(time,clock=false)=>time.toLocaleString(lang,{dateStyle:'long',timeZone:'UTC',...(clock?{timeStyle:'short'}:{})});
  const link=(i,name)=>latest?'<a class="get btn" href="'+latest.urls[i]+'">↓ '+name+'</a>':'';
  const [start,apple,windows,appimage,trust,...captions]=labels[lang];
@@ -173,7 +184,7 @@ export function render(lang,history,stamp){
  const tile=(title,text,buttons)=>'<article><h3><img width="26" height="26" src="icons/'+icons[title]+'.svg" alt="">'+title+'</h3><p>'+text+'</p><div>'+buttons+'</div><details><summary>'+start+'</summary><p>'+hints[title]+'</p></details></article>';
  const langs=Object.keys(locales).map(k=>'<option value="'+k+'" '+(lang===k?'selected':'')+'>'+k.toUpperCase()+'</option>').join('');
  const [stats,prev,next,pause,play,usb,first,sample]=tour[lang];
- const notes={'v0.1.3':first,'v0.1.4':usb};
+ const notes={'v0.1.3':first,'v0.1.4':usb,'v0.1.5':updateNotes[lang]};
  const rows=history.map(r=>'<li><a href="'+repo+'/releases/tag/'+r.tag+'">'+r.tag+' ↗</a><time datetime="'+r.date.toISOString()+'">'+date(r.date)+'</time><p>'+(notes[r.tag]||r.note)+'</p></li>').join('');
  const images=['overview','avg','intentions','settings','wp','installer'].map((page,i)=>{
    const title=[captions[0],stats,captions[1],captions[2],captions[3],installer][i],name='screens/'+lang+'-light-'+page+'.webp';
@@ -201,6 +212,7 @@ if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url))
  const history=releases(JSON.parse(readFileSync(process.argv[2])));
  const output=process.argv[3]||'_site', stamp=new Date();
  mkdirSync(output+'/design',{recursive:true});
+ writeFileSync(output+'/latest.json',JSON.stringify({version:latestRelease(history)?.tag.slice(1)??null}));
  for(const name of ['icons','screens','page.css','page.js']) cpSync('site/'+name,output+'/'+name,{recursive:true});
  for(const name of ['favicon.svg',...['manrope.woff2','Manrope-LICENSE.txt','base.css','night.svg','sky.svg'].map(n=>'design/'+n)])
    cpSync('sources/smartrosary-dashboard/'+name,output+'/'+name);

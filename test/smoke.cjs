@@ -19,10 +19,19 @@ module.exports = async (host,openedLinks) => {
   await run('window.d=document.getElementById("dashboard").contentDocument;void 0');
   await until(()=>run('d.querySelector("#dashboardSplash")?.dataset.phase==="idle" && !!d.querySelector("#desktopInstallerTab")'),'dashboard');
   assert.equal(await run('isSecureContext && !!d.defaultView.navigator.serial && !!d.defaultView.navigator.bluetooth && typeof require==="undefined"'),true);
+  await until(()=>run('d.querySelector("#desktopUpdate")?.textContent.includes("9.10.0")'),'desktop update');
+  const normal=host.getSize();
+  host.setSize(730,560);
   for (const mode of ['dark','light']) {
     nativeTheme.themeSource = mode;
     await delay(400);
     await until(async()=>await run('d.documentElement.dataset.srTheme')===mode,mode);
+    assert.ok(await run(`(()=>{
+      const box=sel=>d.querySelector(sel).getBoundingClientRect();
+      const banner=box('#desktopUpdate'),tools=box('#splashTools');
+      return banner.top===0 && banner.height>0 && banner.bottom<=tools.top && tools.bottom<=box('.splash-mark').top;
+    })()`));
+    await shot('update-'+mode);
   }
   assert.equal(await run('d.defaultView.fetch("https://drlechk.github.io/smartrosary-web-installer/version.js").then(r=>r.text()).then(s=>s.includes("SMARTROSARY_VERSION"))'),true);
   await run('const fm=d.createElement("iframe");fm.src="../smartrosary-filemanager/?view=files";d.body.append(fm);void 0');
@@ -41,6 +50,13 @@ module.exports = async (host,openedLinks) => {
   }
   await run('d.querySelector("#langSelect").value="de";d.querySelector("#langSelect").dispatchEvent(new Event("change"))');
   await until(()=>run('d.documentElement.lang==="de"'),'language');
+  host.setSize(...normal);
+  assert.match(await run('d.querySelector("#desktopUpdate").textContent'),/Desktop-Update verfügbar/);
+  await run('d.querySelector("#desktopUpdate a").click()');
+  await until(()=>openedLinks.at(-1)==='https://github.com/drlechk/smartrosary-desktop-app/releases/tag/v9.10.0','desktop download');
+  assert.equal(await run('d.querySelector("#dashboardSplash").dataset.phase="reading";d.querySelector("#desktopUpdate").offsetHeight'),0);
+  await run('d.querySelector("#dashboardSplash").dataset.phase="idle";d.querySelector("#desktopUpdate button").click()');
+  assert.ok(await run('!d.querySelector("#desktopUpdate") && !d.querySelector("#splashUSB").hidden'));
   await until(()=>Menu.getApplicationMenu().getMenuItemById('downloads').label==='Downloads und Installation','localized desktop menu');
   Menu.getApplicationMenu().getMenuItemById('downloads').click();
   assert.equal(openedLinks.at(-1),'https://github.com/drlechk/smartrosary-desktop-app/releases');

@@ -163,6 +163,12 @@ app.whenReady().then(async () => {
     requestHeaders.Origin='smartrosary://desktop';
     done({requestHeaders});
   });
+  let update;
+  ipcMain.handle('desktop-update',event=>{
+    if(!trusted(event.sender) || event.senderFrame!==event.sender.mainFrame) return null;
+    if(smoke) return '9.10.0';
+    return update ??= require('./update.cjs').checkUpdate(app.getVersion());
+  });
   ipcMain.on('theme', ({sender}, theme) => {
     if (trusted(sender) && ['dark','light'].includes(theme)) nativeTheme.themeSource = theme;
   });
