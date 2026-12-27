@@ -4,6 +4,80 @@ import {resolve} from 'node:path';
 
 export const repo='https://github.com/drlechk/smartrosary-desktop-app';
 export const suffixes=['mac-arm64.dmg','mac-x64.dmg','win-x64.exe','linux-x86_64.AppImage'];
+const labels={
+  "de": [
+    "Hinweise zum ersten Start",
+    "„Apple konnte nicht überprüfen, ob ‚Smart Rosary‘ frei von Schadsoftware ist, die deinen Mac beschädigen oder deine Privatsphäre verletzen kann.“ Öffne nach dem ersten Startversuch „Systemeinstellungen“ → „Datenschutz und Sicherheit“ → „Dennoch öffnen“ → „Öffnen“.",
+    "Bei „Der Computer wurde durch Windows geschützt“ im SmartScreen-Dialog „Weitere Informationen“ → „Trotzdem ausführen“ wählen. Die Benutzerkontensteuerung kann danach „Unbekannter Herausgeber“ anzeigen.",
+    "Unter GNOME „Eigenschaften“ → „Als Programm ausführbar“ aktivieren. Alternativ im Downloadordner im Terminal ausführen",
+    "Der Wortlaut hängt von der Systemversion ab. Bestätige nur, wenn die Datei aus dem offiziellen Release stammt und die SHA-256-Prüfsumme stimmt. Bei einer Malware- oder Beschädigungswarnung abbrechen.",
+    "Übersicht",
+    "Gebetsanliegen",
+    "Einstellungen",
+    "Hintergründe",
+    "Vorschau schließen"
+  ],
+  "en": [
+    "First launch",
+    "“Apple could not verify …” or “developer cannot be verified”. After the first attempt, open System Settings → Privacy & Security → Open Anyway → Open.",
+    "“Windows protected your PC” or “Unknown publisher”. In SmartScreen choose More info → Run anyway.",
+    "On GNOME enable Properties → Executable as Program. Or run this in the download directory",
+    "Wording varies by OS version. Only confirm if the file is from the official release and its SHA-256 matches. Stop if warned about malware or damage.",
+    "Overview",
+    "Prayer intentions",
+    "Settings",
+    "Wallpapers",
+    "Close preview"
+  ],
+  "fr": [
+    "Premier démarrage",
+    "Si Apple ne peut pas vérifier l’app, après le premier essai, ouvre Réglages Système → Confidentialité et sécurité → Ouvrir quand même → Ouvrir.",
+    "« Windows a protégé votre ordinateur » ou « Éditeur inconnu ». Dans SmartScreen, choisis Informations complémentaires → Exécuter quand même.",
+    "Sous GNOME, rends le fichier exécutable dans Propriétés ou lance cette commande dans le dossier du téléchargement",
+    "Le texte varie selon le système. Ne confirme que si le fichier provient de la version officielle et que son SHA-256 correspond. Arrête en cas d’alerte de logiciel malveillant ou de fichier endommagé.",
+    "Aperçu",
+    "Intentions",
+    "Réglages",
+    "Fonds d’écran",
+    "Fermer l’aperçu"
+  ],
+  "es": [
+    "Primer inicio",
+    "Si Apple no puede verificar la app, tras el primer intento abre Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente → Abrir.",
+    "«Windows protegió su PC» o «Editor desconocido». En SmartScreen, elige Más información → Ejecutar de todas formas.",
+    "En GNOME permite la ejecución en Propiedades o ejecuta este comando en la carpeta de descarga",
+    "El texto depende de la versión del sistema. Confirma solo si el archivo es de la versión oficial y coincide el SHA-256. Cancela si aparece una advertencia de malware o de archivo dañado.",
+    "Resumen",
+    "Intenciones",
+    "Ajustes",
+    "Fondos",
+    "Cerrar vista previa"
+  ],
+  "pt": [
+    "Primeira abertura",
+    "Se a Apple não conseguir verificar a aplicação, após a primeira tentativa abre Definições do sistema → Privacidade e segurança → Abrir. Confirma em Abrir.",
+    "«O Windows protegeu o seu PC» ou «Editor desconhecido». No SmartScreen seleciona Mais informações → Executar mesmo assim.",
+    "No GNOME permite a execução nas Propriedades ou usa este comando na pasta de transferência",
+    "O texto varia conforme a versão do sistema. Confirma apenas se o ficheiro for da versão oficial e o SHA-256 corresponder. Cancela se houver um alerta de software malicioso ou ficheiro danificado.",
+    "Resumo",
+    "Intenções",
+    "Definições",
+    "Fundos",
+    "Fechar pré-visualização"
+  ],
+  "pl": [
+    "Pierwsze uruchomienie",
+    "Jeśli Apple nie może zweryfikować aplikacji, po pierwszej próbie otwórz Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to → Otwórz.",
+    "„System Windows ochronił ten komputer” lub „Nieznany wydawca”. W SmartScreen wybierz Więcej informacji → Uruchom mimo to.",
+    "W GNOME zezwól na uruchamianie w oknie Właściwości lub w katalogu pobierania wykonaj polecenie",
+    "Tekst zależy od wersji systemu. Potwierdź tylko wtedy, gdy plik pochodzi z oficjalnego wydania i suma SHA-256 jest zgodna. Przerwij, jeśli pojawi się ostrzeżenie o złośliwym oprogramowaniu lub uszkodzeniu.",
+    "Przegląd",
+    "Intencje",
+    "Ustawienia",
+    "Tapety",
+    "Zamknij podgląd"
+  ]
+};
 const locales={
  de:['Download','Versionsverlauf','Einblicke','Zuletzt bereitgestellt','Verwalte deinen Rosenkranz und installiere Updates über USB oder Bluetooth. Dashboard und Installer teilen sich ein Fenster.','Apple Silicon oder Intel wählen. Die App ist nicht von Apple notarisiert.','Setup ohne Herausgeberzertifikat.','AppImage vor dem Start ausführbar machen.','Anleitung','Farbmodus','Installationsprogramm'],
  en:['Download','Version history','Screenshots','Last deployed','Manage your rosary and install updates via USB or Bluetooth. The dashboard and installer share one window.','Choose Apple Silicon or Intel. The app is not notarized by Apple.','Setup without a publisher certificate.','Make the AppImage executable before opening it.','Instructions','Appearance','Installer'],
@@ -28,28 +102,31 @@ export function render(lang,history,stamp){
  const [download,log,shots,deployed,lead,mac,win,linux,help,mode,installer]=locales[lang];
  const latest=history.find(r=>r.complete);
  const date=(time,clock=false)=>time.toLocaleString(lang,{dateStyle:'long',timeZone:'UTC',...(clock?{timeStyle:'short'}:{})});
- const link=(i,name)=>latest?'<a class="get" href="'+latest.urls[i]+'">↓ '+name+'</a>':'';
- const tile=(title,text,buttons)=>'<article><h3>'+title+'</h3><p>'+text+'</p><div>'+buttons+'</div></article>';
+ const link=(i,name)=>latest?'<a class="get btn" href="'+latest.urls[i]+'">↓ '+name+'</a>':'';
+ const [start,apple,windows,appimage,trust,...captions]=labels[lang];
+ const appleLocale={de:'de-de',en:'en-us',fr:'fr-fr',es:'es-es',pt:'pt-pt',pl:'pl-pl'}[lang];
+ const hints={macOS:apple+' <a href="https://support.apple.com/'+appleLocale+'/102445">Apple ↗</a>',Windows:windows+' <a href="https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation">Microsoft ↗</a>',Linux:appimage+(latest?'<code>chmod +x '+latest.urls[3].split('/').pop()+'</code>':'')};
+ const tile=(title,text,buttons)=>'<article><h3>'+title+'</h3><p>'+text+'</p><div>'+buttons+'</div><details><summary>'+start+'</summary><p>'+hints[title]+'</p></details></article>';
  const langs=Object.keys(locales).map(k=>'<option value="'+k+'" '+(lang===k?'selected':'')+'>'+k.toUpperCase()+'</option>').join('');
  const rows=history.map(r=>'<li><a href="'+repo+'/releases/tag/'+r.tag+'">'+r.tag+' ↗</a><time datetime="'+r.date.toISOString()+'">'+date(r.date)+'</time></li>').join('');
- const images=['dashboard','installer'].map((page,i)=>{
-   const title=i?installer:'Dashboard',name='screens/'+lang+'-light-'+page+'.webp';
-   return '<a class="shot" href="'+name+'"><img width="1280" height="848" src="'+name+'" alt="'+title+'"><span>'+title+' ↗</span></a>';
+ const images=['dashboard','installer','overview','intentions','settings','wp'].map((page,i)=>{
+   const title=['Dashboard',installer,...captions][i],name='screens/'+lang+'-light-'+page+'.webp';
+   return '<a class="shot" href="'+name+'"><img loading="lazy" width="1280" height="848" src="'+name+'" alt="'+title+'"><span>'+title+' ↗</span></a>';
  }).join('');
  return `<!doctype html>
 <html lang="${lang}" data-site="desktop"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Smart Rosary Desktop · ${download}</title><meta name="description" content="${lead}">
 <link rel="icon" href="favicon.svg"><link rel="stylesheet" href="design/base.css"><link rel="stylesheet" href="page.css"><script defer src="page.js"></script></head>
-<body><header><a href="../smartrosary/${lang}.html"><img width="38" height="38" src="favicon.svg" alt="">Smart Rosary</a><nav><a href="#history">${log}</a><a href="#screens">${shots}</a></nav><button id="sr-mode" aria-label="${mode}">◐</button><select aria-label="Language">${langs}</select></header>
-<main><div class="sky"><div><strong>SMART ROSARY ${latest?' · '+latest.tag:''}</strong><h1>Smart Rosary Desktop</h1><p>${lead}</p>
-<a href="${repo}#${lang}">${help} ↗</a></div></div>
+<body><header class="sr-mast"><a class="sr-home" href="../smartrosary/${lang}.html"><img width="38" height="38" src="favicon.svg" alt=""><span class="sr-wordmark">Smart Rosary<span>Desktop</span></span></a><nav><a href="#history">${log}</a><a href="#screens">${shots}</a></nav><button id="sr-mode" aria-label="${mode}">◐</button><select aria-label="Language">${langs}</select></header>
+<main><div class="card"><div class="hero sr-sky"><h1>Smart Rosary Desktop</h1></div><div class="sr-intro"><p>${lead}</p>
+<a href="${repo}#${lang}">${help} ↗</a></div>
 <section><h2>${download} ${latest?.tag||''}</h2><div class="platforms">
 ${tile('macOS',mac,link(0,'Apple Silicon')+link(1,'Intel'))}
 ${tile('Windows',win,link(2,'Setup · x64'))}
 ${tile('Linux',linux,link(3,'AppImage · x86-64'))}</div>
-<div class="links"><a href="${repo}/releases">GitHub Releases ↗</a>${latest?'<a href="'+latest.urls[4]+'">SHA-256</a>':''}</div></section>
+<p class="warning">${trust}</p><div class="links"><a href="${repo}/releases">GitHub Releases ↗</a>${latest?'<a href="'+latest.urls[4]+'">SHA-256</a>':''}</div></section>
 <section id="history"><h2>${log}</h2><ul>${rows||'<li><a href="'+repo+'/releases">GitHub Releases ↗</a></li>'}</ul></section>
-<section id="screens"><h2>${shots}</h2><div class="gallery">${images}</div></section></main>
+<section id="screens"><h2>${shots}</h2><div class="gallery">${images}</div></section></div></main><dialog><button aria-label="${captions[4]}">×</button><img alt=""></dialog>
 <footer><span>${deployed} · <time datetime="${stamp.toISOString()}">${date(stamp,true)} UTC</time></span><a href="${repo}">GitHub ↗</a></footer></body></html>`;
 }
 

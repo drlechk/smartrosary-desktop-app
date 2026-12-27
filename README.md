@@ -8,6 +8,11 @@
 
 ## Deutsch
 
+[**Hinweise zum ersten Start**](https://drlechk.github.io/smartrosary-desktop-app/de.html) · Der Wortlaut hängt von der Systemversion ab. Bestätige nur, wenn die Datei aus dem offiziellen Release stammt und die SHA-256-Prüfsumme stimmt. Bei einer Malware- oder Beschädigungswarnung abbrechen.
+
+- **Windows** · Bei „Der Computer wurde durch Windows geschützt“ im SmartScreen-Dialog „Weitere Informationen“ → „Trotzdem ausführen“ wählen. Die Benutzerkontensteuerung kann danach „Unbekannter Herausgeber“ anzeigen.
+- **macOS** · „Apple konnte nicht überprüfen, ob ‚Smart Rosary‘ frei von Schadsoftware ist, die deinen Mac beschädigen oder deine Privatsphäre verletzen kann.“ Öffne nach dem ersten Startversuch „Systemeinstellungen“ → „Datenschutz und Sicherheit“ → „Dennoch öffnen“ → „Öffnen“.
+
 [Öffne die Releases und wähle die Datei für deinen Computer.](https://github.com/drlechk/smartrosary-desktop-app/releases)
 
 - **Windows x64** · Starte die EXE und folge dem Installationsassistenten.
@@ -21,6 +26,11 @@ Wähle im Dashboard deine Sprache und verbinde den Rosary per Bluetooth oder USB
 <a id="en"></a>
 
 ## English
+
+[**First launch**](https://drlechk.github.io/smartrosary-desktop-app/en.html) · Wording varies by OS version. Only confirm if the file is from the official release and its SHA-256 matches. Stop if warned about malware or damage.
+
+- **Windows** · “Windows protected your PC” or “Unknown publisher”. In SmartScreen choose More info → Run anyway.
+- **macOS** · “Apple could not verify …” or “developer cannot be verified”. After the first attempt, open System Settings → Privacy & Security → Open Anyway → Open.
 
 [Open Releases and choose the file for your computer.](https://github.com/drlechk/smartrosary-desktop-app/releases)
 
@@ -36,6 +46,11 @@ Choose your language in the Dashboard. Connect over Bluetooth or USB and confirm
 
 ## Polski
 
+[**Pierwsze uruchomienie**](https://drlechk.github.io/smartrosary-desktop-app/pl.html) · Tekst zależy od wersji systemu. Potwierdź tylko wtedy, gdy plik pochodzi z oficjalnego wydania i suma SHA-256 jest zgodna. Przerwij, jeśli pojawi się ostrzeżenie o złośliwym oprogramowaniu lub uszkodzeniu.
+
+- **Windows** · „System Windows ochronił ten komputer” lub „Nieznany wydawca”. W SmartScreen wybierz Więcej informacji → Uruchom mimo to.
+- **macOS** · Jeśli Apple nie może zweryfikować aplikacji, po pierwszej próbie otwórz Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to → Otwórz.
+
 [Otwórz listę wydań i wybierz plik dla swojego komputera.](https://github.com/drlechk/smartrosary-desktop-app/releases)
 
 - **Windows x64** · Uruchom plik EXE i postępuj zgodnie z instrukcjami.
@@ -49,6 +64,11 @@ Wybierz język w panelu. Połącz różaniec przez Bluetooth lub USB i potwierd�
 <a id="fr"></a>
 
 ## Français
+
+[**Premier démarrage**](https://drlechk.github.io/smartrosary-desktop-app/fr.html) · Le texte varie selon le système. Ne confirme que si le fichier provient de la version officielle et que son SHA-256 correspond. Arrête en cas d’alerte de logiciel malveillant ou de fichier endommagé.
+
+- **Windows** · « Windows a protégé votre ordinateur » ou « Éditeur inconnu ». Dans SmartScreen, choisis Informations complémentaires → Exécuter quand même.
+- **macOS** · Si Apple ne peut pas vérifier l’app, après le premier essai, ouvre Réglages Système → Confidentialité et sécurité → Ouvrir quand même → Ouvrir.
 
 [Ouvrez la liste des versions et choisissez le fichier pour votre ordinateur.](https://github.com/drlechk/smartrosary-desktop-app/releases)
 
@@ -64,6 +84,11 @@ Sélectionnez la langue du tableau de bord. Connectez le chapelet par Bluetooth 
 
 ## Español
 
+[**Primer inicio**](https://drlechk.github.io/smartrosary-desktop-app/es.html) · El texto depende de la versión del sistema. Confirma solo si el archivo es de la versión oficial y coincide el SHA-256. Cancela si aparece una advertencia de malware o de archivo dañado.
+
+- **Windows** · «Windows protegió su PC» o «Editor desconocido». En SmartScreen, elige Más información → Ejecutar de todas formas.
+- **macOS** · Si Apple no puede verificar la app, tras el primer intento abre Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente → Abrir.
+
 [Abre la lista de versiones y elige el archivo para tu equipo.](https://github.com/drlechk/smartrosary-desktop-app/releases)
 
 - **Windows x64** · Ejecuta el archivo EXE y sigue las instrucciones.
@@ -77,6 +102,11 @@ Elige el idioma del panel. Conecta el rosario por Bluetooth o USB y confirma el 
 <a id="pt"></a>
 
 ## Português
+
+[**Primeira abertura**](https://drlechk.github.io/smartrosary-desktop-app/pt.html) · O texto varia conforme a versão do sistema. Confirma apenas se o ficheiro for da versão oficial e o SHA-256 corresponder. Cancela se houver um alerta de software malicioso ou ficheiro danificado.
+
+- **Windows** · «O Windows protegeu o seu PC» ou «Editor desconhecido». No SmartScreen seleciona Mais informações → Executar mesmo assim.
+- **macOS** · Se a Apple não conseguir verificar a aplicação, após a primeira tentativa abre Definições do sistema → Privacidade e segurança → Abrir. Confirma em Abrir.
 
 [Abre a lista de versões e escolhe o ficheiro para o teu computador.](https://github.com/drlechk/smartrosary-desktop-app/releases)
 

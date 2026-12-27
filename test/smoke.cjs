@@ -101,6 +101,13 @@ module.exports = async (host,openedLinks) => {
   console.log('Scroll, header and tabs',offset,top,bottom,nav);
   assert.ok(offset>100 && top===0 && Math.abs(bottom-nav)<=1);
   await shot('pinned');
+  if (process.env.ROSARY_GALLERY) {
+    await run('d.body.style.minHeight="";d.defaultView.scrollTo(0,0)');
+    for (const section of ['overview','intentions','settings','wp']) {
+      await run(`d.querySelector('nav a[href="#${section}Title"]').click()`);
+      await gallery('d','langSelect',section);
+    }
+  }
   await run('d.querySelector("#desktopInstallerTab").click()');
   assert.equal(await run('!i.defaultView.frameElement.hidden && !i.querySelector("main[data-choosing]")'),true);
   await run('i.querySelector("#desktopBack").click()');

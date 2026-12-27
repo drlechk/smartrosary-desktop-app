@@ -23,3 +23,13 @@ document.querySelector('#sr-mode').onclick=()=>{
 document.querySelector('select').onchange=e=>location.assign(e.target.value+'.html'+location.hash);
 pref.addEventListener('change',apply);
 apply();
+const dialog=document.querySelector('dialog');
+const preview=dialog.querySelector('img');
+for(const link of document.querySelectorAll('.shot'))link.onclick=e=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();
+ preview.src=link.href;
+ preview.alt=link.firstElementChild.alt;
+ dialog.showModal();
+};
+dialog.onclick=()=>dialog.close();

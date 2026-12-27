@@ -10,7 +10,11 @@ test('Pages selects complete published releases, with separate downloads and all
   assert.equal(html.split('/download/v0.1.10/').length,6);
   assert.ok(html.includes('tag/v0.1.9'));
   assert.ok(!render(lang,[],new Date()).includes('/download/'));
-  for(const mode of ['light','dark'])for(const page of ['dashboard','installer']){
+  assert.equal(html.match(/<details>/g).length,3);
+  assert.match(html,/chmod \+x SmartRosary-0\.1\.10-linux-x86_64.AppImage/);
+  assert.equal(html.match(/class="shot"/g).length,6);
+  if(lang==='de')assert.match(html,/Weitere Informationen.*Trotzdem ausführen/);
+  for(const mode of ['light','dark'])for(const page of ['dashboard','installer','overview','intentions','settings','wp']){
     assert.ok(require('node:fs').statSync('site/screens/'+lang+'-'+mode+'-'+page+'.webp').size>1000);
   }
  }
