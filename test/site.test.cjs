@@ -10,7 +10,12 @@ test('Pages selects complete published releases, with separate downloads and all
  for(const lang of ['de','en','fr','es','pt','pl']){
   const html=render(lang,history,new Date());
   assert.equal(html.split('/download/v0.1.10/').length,6);
-  assert.ok(html.includes('tag/v0.1.9'));
+  assert.ok(html.includes('href="https://drlechk.github.io/smartrosary-howto/howto/dashboard-'+lang+'.html"'));
+  assert.ok(html.includes('href="#v0.1.9"'));
+  assert.equal(html.split('/download/v0.1.9/').length,6);
+  assert.ok(!html.includes('/download/v0.1.11/'));
+  assert.doesNotMatch(html,/\/releases(?!\/download\/)/);
+  assert.doesNotMatch(render(lang,[],new Date()),/\/releases/);
   assert.ok(!render(lang,[],new Date()).includes('/download/'));
   assert.equal(html.match(/<details>/g).length,3);
   assert.match(html,/chmod \+x SmartRosary-0\.1\.10-linux-x86_64.AppImage/);

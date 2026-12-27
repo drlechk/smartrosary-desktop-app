@@ -185,7 +185,14 @@ export function render(lang,history,stamp){
  const langs=Object.keys(locales).map(k=>'<option value="'+k+'" '+(lang===k?'selected':'')+'>'+k.toUpperCase()+'</option>').join('');
  const [stats,prev,next,pause,play,usb,first,sample]=tour[lang];
  const notes={'v0.1.3':first,'v0.1.4':usb,'v0.1.5':updateNotes[lang]};
- const rows=history.map(r=>'<li><a href="'+repo+'/releases/tag/'+r.tag+'">'+r.tag+' ↗</a><time datetime="'+r.date.toISOString()+'">'+date(r.date)+'</time><p>'+(notes[r.tag]||r.note)+'</p></li>').join('');
+ const platformNames=['macOS · Apple Silicon','macOS · Intel','Windows · x64','Linux · AppImage','SHA-256'];
+ const rows=history.map(r=>{
+   const archive=r.complete && r!==latest
+     ? '<details class="archive"><summary>'+download+' '+r.tag+'</summary><div class="links">'+
+       r.urls.map((url,i)=>'<a href="'+url+'">'+platformNames[i]+'</a>').join('')+'</div></details>' : '';
+   return '<li id="'+r.tag+'"><a href="#'+r.tag+'">'+r.tag+'</a><time datetime="'+r.date.toISOString()+'">'+
+     date(r.date)+'</time><p>'+(notes[r.tag]||r.note)+'</p>'+archive+'</li>';
+ }).join('');
  const images=['overview','avg','intentions','settings','wp','installer'].map((page,i)=>{
    const title=[captions[0],stats,captions[1],captions[2],captions[3],installer][i],name='screens/'+lang+'-light-'+page+'.webp';
    return '<a class="shot" href="'+name+'"><img loading="lazy" width="1280" height="1120" src="'+name+'" alt="'+title+'"></a>';
@@ -196,15 +203,15 @@ export function render(lang,history,stamp){
 <link rel="icon" href="favicon.svg"><link rel="stylesheet" href="design/base.css"><link rel="stylesheet" href="page.css"><script defer src="page.js"></script></head>
 <body><header class="sr-mast"><a class="sr-home" href="../smartrosary/${lang}.html"><img width="38" height="38" src="favicon.svg" alt=""><span class="sr-wordmark">Smart Rosary<span>Desktop</span></span></a><div class="lang"><button id="sr-mode" aria-label="${mode}">◐</button><select id="langSelect" class="sr-language" aria-label="Language">${langs}</select></div></header>
 <main><div class="card"><div class="hero sr-sky"><h1>Smart Rosary Desktop</h1></div><div class="sr-intro"><p>${lead}</p>
-<a href="${repo}#${lang}">${help} ↗</a></div>
+<a href="https://drlechk.github.io/smartrosary-howto/howto/dashboard-${lang}.html">${help} ↗</a></div>
 <section><h2>${download} ${latest?.tag||''}</h2><div class="platforms">
 ${tile('macOS',mac,link(0,'Apple Silicon')+link(1,'Intel'))}
 ${tile('Windows',win,link(2,'Setup · x64'))}
 ${tile('Linux',linux,link(3,'AppImage · x86-64'))}</div>
-<p class="warning">${trust}</p><div class="links"><a href="${repo}/releases">GitHub Releases ↗</a>${latest?'<a href="'+latest.urls[4]+'">SHA-256</a>':''}</div></section>
+<p class="warning">${trust}</p><div class="links"><a href="#history">${log} ↓</a>${latest?'<a href="'+latest.urls[4]+'">SHA-256</a>':''}</div></section>
 <section id="screens" aria-label="${shots}"><h2>${shots}</h2><p class="sample">${sample}</p><div class="gallery">${images}</div>
 <p class="caption"></p><div class="controls"><button id="prev" aria-label="${prev}">←</button><button id="play" data-pause="${pause}" data-play="${play}" aria-label="${pause}">Ⅱ</button><button id="next" aria-label="${next}">→</button></div><output></output></section></div>
-<section id="history" class="card"><h2>${log}</h2><ul>${rows||'<li><a href="'+repo+'/releases">GitHub Releases ↗</a></li>'}</ul></section></main><dialog><button aria-label="${captions[4]}">×</button><img alt=""></dialog>
+<section id="history" class="card"><h2>${log}</h2><ul>${rows}</ul></section></main><dialog><button aria-label="${captions[4]}">×</button><img alt=""></dialog>
 <footer><span>${deployed} · <time datetime="${stamp.toISOString()}">${date(stamp,true)} UTC</time></span><a href="${repo}">GitHub ↗</a></footer></body></html>`;
 }
 

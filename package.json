@@ -4,7 +4,7 @@
   "version": "0.1.5",
   "description": "Smart Rosary Dashboard and USB / Bluetooth Installer",
   "author": "SmartRosary and its contributors",
-  "homepage": "https://drlechk.github.io/smartrosary/",
+  "homepage": "https://drlechk.github.io/smartrosary-desktop-app/",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
   "main": "src/main.cjs",

@@ -51,15 +51,21 @@ module.exports = async (host,openedLinks) => {
   await run('d.querySelector("#langSelect").value="de";d.querySelector("#langSelect").dispatchEvent(new Event("change"))');
   await until(()=>run('d.documentElement.lang==="de"'),'language');
   host.setSize(...normal);
+  for (const lang of ['en','pl','es','fr','pt','de']) {
+    await run('d.querySelector("#langSelect").value="'+lang+'";d.querySelector("#langSelect").dispatchEvent(new Event("change"))');
+    await until(()=>run('d.querySelector("#desktopUpdate a").href').then(url=>url==='https://drlechk.github.io/smartrosary-desktop-app/'+lang+'.html'),'localized update '+lang);
+  }
   assert.match(await run('d.querySelector("#desktopUpdate").textContent'),/Desktop-Update verfügbar/);
   await run('d.querySelector("#desktopUpdate a").click()');
-  await until(()=>openedLinks.at(-1)==='https://github.com/drlechk/smartrosary-desktop-app/releases/tag/v9.10.0','desktop download');
+  await until(()=>openedLinks.at(-1)==='https://drlechk.github.io/smartrosary-desktop-app/de.html','desktop download');
   assert.equal(await run('d.querySelector("#dashboardSplash").dataset.phase="reading";d.querySelector("#desktopUpdate").offsetHeight'),0);
   await run('d.querySelector("#dashboardSplash").dataset.phase="idle";d.querySelector("#desktopUpdate button").click()');
   assert.ok(await run('!d.querySelector("#desktopUpdate") && !d.querySelector("#splashUSB").hidden'));
   await until(()=>Menu.getApplicationMenu().getMenuItemById('downloads').label==='Downloads und Installation','localized desktop menu');
+  const beforeMenu=openedLinks.length;
   Menu.getApplicationMenu().getMenuItemById('downloads').click();
-  assert.equal(openedLinks.at(-1),'https://github.com/drlechk/smartrosary-desktop-app/releases');
+  assert.equal(openedLinks.length,beforeMenu+1);
+  assert.equal(openedLinks.at(-1),'https://drlechk.github.io/smartrosary-desktop-app/de.html');
   const version='Smart Rosary Desktop · v'+require('../package.json').version;
   assert.deepEqual(await run('Array.from(d.querySelectorAll(".desktop-version"),el=>el.textContent)'),[version,version]);
   for (const footer of ['.splash-footer','footer.footer']) {

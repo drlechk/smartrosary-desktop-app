@@ -112,7 +112,7 @@ function menu(lang='en') {
             .catch(error=>dialog.showErrorBox('Smart Rosary',error.message));
         }
       }))},
-      {id:'downloads',label:downloads,click:()=>navigate('https://github.com/drlechk/smartrosary-desktop-app/releases')},
+      {id:'downloads',label:downloads,click:()=>navigate('https://drlechk.github.io/smartrosary-desktop-app/'+locale+'.html')},
       {type:'separator'}, {role:'close'}, ...(!mac ? [{role:'quit'}] : [])
     ]},
     {role:'editMenu'},

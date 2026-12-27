@@ -56,7 +56,9 @@ html[data-site] body .card a.get.btn{background:var(--sr-blue);color:var(--sr-on
 article h3{display:flex;align-items:center;gap:10px}
 html[data-sr-theme="dark"] article h3 img{filter:invert(1)}
 #history{margin-top:24px;scroll-margin-top:90px}
-#history li{gap:8px;padding:20px 0}
+#history li{gap:8px;padding:20px 0;scroll-margin-top:90px}
+#history .archive{flex-basis:100%;margin:0;border:0;padding:4px 0}
+#history .archive .links{flex-wrap:wrap;margin-top:12px;gap:12px 20px}
 #history li p{margin:0;flex-basis:100%;line-height:1.55}
 #screens{border-bottom:0;text-align:center;padding-bottom:0;scroll-margin-top:90px}
 #screens h2{margin-bottom:6px}

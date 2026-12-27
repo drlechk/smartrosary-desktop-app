@@ -1,6 +1,6 @@
 # Smart Rosary Desktop
 
-[**Downloads · Releases**](https://github.com/drlechk/smartrosary-desktop-app/releases)
+[**Downloads · Smart Rosary Desktop**](https://drlechk.github.io/smartrosary-desktop-app/)
 
 [Deutsch](#de) · [English](#en) · [Polski](#pl) · [Français](#fr) · [Español](#es) · [Português](#pt)
 
@@ -15,7 +15,7 @@ Beim Start prüft die App über GitHub Pages, ob eine neuere stabile Desktop-Ver
 - **Windows** · Bei „Der Computer wurde durch Windows geschützt“ im SmartScreen-Dialog „Weitere Informationen“ → „Trotzdem ausführen“ wählen. Die Benutzerkontensteuerung kann danach „Unbekannter Herausgeber“ anzeigen.
 - **macOS** · „Apple konnte nicht überprüfen, ob ‚Smart Rosary‘ frei von Schadsoftware ist, die deinen Mac beschädigen oder deine Privatsphäre verletzen kann.“ Öffne nach dem ersten Startversuch „Systemeinstellungen“ → „Datenschutz und Sicherheit“ → „Dennoch öffnen“ → „Öffnen“.
 
-[Öffne die Releases und wähle die Datei für deinen Computer.](https://github.com/drlechk/smartrosary-desktop-app/releases)
+[Wähle auf der Desktop-Seite den Download für deinen Computer.](https://drlechk.github.io/smartrosary-desktop-app/de.html)
 
 - **Windows x64** · Starte die EXE und folge dem Installationsassistenten.
 - **macOS** · Wähle arm64 für Apple Silicon oder x64 für Intel. Öffne das DMG und ziehe die App nach Programme.
@@ -36,7 +36,7 @@ At startup the app checks GitHub Pages for a newer stable desktop release. The b
 - **Windows** · “Windows protected your PC” or “Unknown publisher”. In SmartScreen choose More info → Run anyway.
 - **macOS** · “Apple could not verify …” or “developer cannot be verified”. After the first attempt, open System Settings → Privacy & Security → Open Anyway → Open.
 
-[Open Releases and choose the file for your computer.](https://github.com/drlechk/smartrosary-desktop-app/releases)
+[Choose the download for your computer on the Desktop page.](https://drlechk.github.io/smartrosary-desktop-app/en.html)
 
 - **Windows x64** · Run the EXE and follow the setup wizard.
 - **macOS** · Choose arm64 for Apple Silicon or x64 for Intel. Open the DMG and drag the app into Applications.
@@ -57,7 +57,7 @@ Przy uruchomieniu aplikacja sprawdza w GitHub Pages, czy jest nowsza stabilna we
 - **Windows** · „System Windows ochronił ten komputer” lub „Nieznany wydawca”. W SmartScreen wybierz Więcej informacji → Uruchom mimo to.
 - **macOS** · Jeśli Apple nie może zweryfikować aplikacji, po pierwszej próbie otwórz Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to → Otwórz.
 
-[Otwórz listę wydań i wybierz plik dla swojego komputera.](https://github.com/drlechk/smartrosary-desktop-app/releases)
+[Na stronie aplikacji na komputer wybierz plik dla swojego systemu.](https://drlechk.github.io/smartrosary-desktop-app/pl.html)
 
 - **Windows x64** · Uruchom plik EXE i postępuj zgodnie z instrukcjami.
 - **macOS** · Wybierz arm64 dla Apple Silicon lub x64 dla procesora Intel. Otwórz DMG i przeciągnij aplikację do folderu Aplikacje.
@@ -78,7 +78,7 @@ Au démarrage, l’application recherche sur GitHub Pages une version stable plu
 - **Windows** · « Windows a protégé votre ordinateur » ou « Éditeur inconnu ». Dans SmartScreen, choisis Informations complémentaires → Exécuter quand même.
 - **macOS** · Si Apple ne peut pas vérifier l’app, après le premier essai, ouvre Réglages Système → Confidentialité et sécurité → Ouvrir quand même → Ouvrir.
 
-[Ouvrez la liste des versions et choisissez le fichier pour votre ordinateur.](https://github.com/drlechk/smartrosary-desktop-app/releases)
+[Choisissez le fichier adapté à votre ordinateur sur la page Desktop.](https://drlechk.github.io/smartrosary-desktop-app/fr.html)
 
 - **Windows x64** · Lancez le fichier EXE et suivez les instructions.
 - **macOS** · Choisissez arm64 pour Apple Silicon ou x64 pour Intel. Ouvrez le DMG et glissez l’application dans Applications.
@@ -99,7 +99,7 @@ Al iniciar, la aplicación comprueba en GitHub Pages si hay una versión estable
 - **Windows** · «Windows protegió su PC» o «Editor desconocido». En SmartScreen, elige Más información → Ejecutar de todas formas.
 - **macOS** · Si Apple no puede verificar la app, tras el primer intento abre Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente → Abrir.
 
-[Abre la lista de versiones y elige el archivo para tu equipo.](https://github.com/drlechk/smartrosary-desktop-app/releases)
+[Elige la descarga para tu equipo en la página de Desktop.](https://drlechk.github.io/smartrosary-desktop-app/es.html)
 
 - **Windows x64** · Ejecuta el archivo EXE y sigue las instrucciones.
 - **macOS** · Elige arm64 para Apple Silicon o x64 para Intel. Abre el DMG y arrastra la aplicación a Aplicaciones.
@@ -120,7 +120,7 @@ Ao iniciar, a aplicação verifica no GitHub Pages se há uma versão estável m
 - **Windows** · «O Windows protegeu o seu PC» ou «Editor desconhecido». No SmartScreen seleciona Mais informações → Executar mesmo assim.
 - **macOS** · Se a Apple não conseguir verificar a aplicação, após a primeira tentativa abre Definições do sistema → Privacidade e segurança → Abrir. Confirma em Abrir.
 
-[Abre a lista de versões e escolhe o ficheiro para o teu computador.](https://github.com/drlechk/smartrosary-desktop-app/releases)
+[Escolhe a transferência para o teu computador na página do Desktop.](https://drlechk.github.io/smartrosary-desktop-app/pt.html)
 
 - **Windows x64** · Executa o ficheiro EXE e segue as instruções.
 - **macOS** · Escolhe arm64 para Apple Silicon ou x64 para Intel. Abre o DMG e arrasta a aplicação para Aplicações.

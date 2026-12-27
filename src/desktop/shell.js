@@ -44,13 +44,15 @@ function updateBanner(doc) {
     if(!latest) return;
     const [available,download,dismiss]=updateLabels[doc.documentElement.lang]||updateLabels.en;
     label.textContent=available+' · v'+latest;
+    const lang=doc.documentElement.lang;
+    const page=['de','en','es','fr','pl','pt'].includes(lang) ? lang : 'en';
+    link.href='https://drlechk.github.io/smartrosary-desktop-app/'+page+'.html';
     link.textContent=download+' ↗';
     close.setAttribute('aria-label',dismiss);
   }
   window.desktopUpdate().then(version=>{
     if(!version) return;
     latest=version;
-    link.href='https://github.com/drlechk/smartrosary-desktop-app/releases/tag/v'+latest;
     translate();
     doc.getElementById('dashboardSplash').prepend(banner);
   }).catch(()=>{});
