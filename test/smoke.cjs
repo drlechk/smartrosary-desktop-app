@@ -8,7 +8,7 @@ async function until(test, name) {
   }
   throw Error('Timed out waiting for '+name);
 }
-module.exports = async host => {
+module.exports = async (host,openedLinks) => {
   const run = script => host.webContents.executeJavaScript(script,true);
   async function shot(name) {
     if (!process.env.ROSARY_PREVIEW) return;
@@ -41,9 +41,23 @@ module.exports = async host => {
   }
   await run('d.querySelector("#langSelect").value="de";d.querySelector("#langSelect").dispatchEvent(new Event("change"))');
   await until(()=>run('d.documentElement.lang==="de"'),'language');
+  const version='Smart Rosary Desktop · v'+require('../package.json').version;
+  assert.deepEqual(await run('Array.from(d.querySelectorAll(".desktop-version"),el=>el.textContent)'),[version,version]);
+  for (const footer of ['.splash-footer','footer.footer']) {
+    for (const [index,prefix] of ['','privacy-','about-'].entries()) {
+      const count=openedLinks.length;
+      await run('d.querySelectorAll("'+footer+' .sr-project-links a")['+index+'].click()');
+      await until(()=>openedLinks.length>count,'browser link '+prefix);
+      const destination=new URL(openedLinks[count]);
+      assert.equal(destination.origin+destination.pathname,'https://drlechk.github.io/smartrosary/'+prefix+'de.html');
+      assert.ok(!destination.search || destination.searchParams.get('lang')==='de');
+      assert.equal(await run('d===document.getElementById("dashboard").contentDocument'),true);
+    }
+  }
   await shot('dashboard');
   await run('d.querySelector("#desktopInstaller").click()');
   await until(()=>run('window.i=document.getElementById("installer")?.contentDocument; i?.querySelector("#desktopBack")?.textContent==="← Zurück"'),'installer');
+  assert.equal(await run('i.querySelector(".desktop-version").textContent'),version);
   assert.equal(await run('i.querySelectorAll("#firmwareHardware option").length'),4);
   assert.equal(await run('!!i.defaultView.navigator.serial && !!i.defaultView.navigator.bluetooth'),true);
   assert.equal(await run('i.defaultView.fetch("firmware/firmware.bin").then(r=>r.arrayBuffer()).then(b=>b.byteLength>100000)'),true);

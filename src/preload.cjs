@@ -1,4 +1,6 @@
 const {ipcRenderer,contextBridge} = require('electron');
+contextBridge.exposeInMainWorld('desktopVersion',
+  process.argv.find(arg=>arg.startsWith('--rosary-version='))?.split('=')[1]);
 contextBridge.exposeInMainWorld('desktopUSB',{
   install:input=>ipcRenderer.invoke('usb-install',input),
   unplug:()=>ipcRenderer.send('unplug')

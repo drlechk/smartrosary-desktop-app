@@ -7,6 +7,7 @@ const devices = require('./devices.cjs');
 const smoke = !app.isPackaged && process.argv.includes('--smoke');
 const root = path.join(app.isPackaged ? process.resourcesPath : path.resolve(__dirname,'..'), 'web');
 let host;
+const openedLinks = [];
 
 const mac = process.platform === 'darwin';
 const {flash,plan} = require('./flash.cjs');
@@ -35,7 +36,8 @@ function trusted(sender) {
 function navigate(value) {
   const target = route(value);
   if (target?.page) open(target.page, target);
-  else if (target?.external && !smoke) shell.openExternal(target.external).catch(() => dialog.showErrorBox('Smart Rosary','Cannot open link.'));
+  else if (target?.external && smoke) openedLinks.push(target.external);
+  else if (target?.external) shell.openExternal(target.external).catch(() => dialog.showErrorBox('Smart Rosary','Cannot open link.'));
 }
 
 function createWindow() {
@@ -44,6 +46,7 @@ function createWindow() {
     title:'Smart Rosary', backgroundColor:nativeTheme.shouldUseDarkColors ? '#102743' : '#e6f4ff',
     icon:path.join(icons, process.platform === 'win32' ? 'icon.ico' : 'icon.png'),
     webPreferences:{sandbox:true, contextIsolation:true, nodeIntegration:false, backgroundThrottling:false,
+      additionalArguments:['--rosary-version='+app.getVersion()],
       preload:path.join(__dirname,'preload.cjs'), devTools:!app.isPackaged}
   });
   const wc = host.webContents;
@@ -157,7 +160,7 @@ app.whenReady().then(async () => {
   await createWindow();
   app.on('activate',()=>{ if (!host) createWindow(); });
   if (smoke) {
-    await require('../test/smoke.cjs')(host);
+    await require('../test/smoke.cjs')(host,openedLinks);
     app.exit(0);
   }
 }).catch(error=>{console.error(error);app.exit(1);});

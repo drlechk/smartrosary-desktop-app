@@ -145,6 +145,18 @@ function installer(doc) {
 
 function ready(frame,page) {
   const doc = frame.contentDocument;
+  // Send project links through Electron's window-open policy instead of
+  // navigating the device's iframe away from its active session.
+  for (const link of doc.querySelectorAll('.sr-project-links a')) {
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+  }
+  for (const stamp of doc.querySelectorAll('#splashDeployInfo, #deployInfo')) {
+    const version=doc.createElement('small');
+    version.className='deploy-info desktop-version';
+    version.textContent='Smart Rosary Desktop · v'+window.desktopVersion;
+    stamp.replaceWith(version);
+  }
   const translate = page==='dashboard' ? dashboard(doc) : page==='installer' ? installer(doc) : ()=>{};
   function language() {
     const lang=doc.documentElement.lang;

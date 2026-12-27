@@ -3,7 +3,9 @@
 The Smart Rosary Dashboard, Installer and File Manager run in one Electron window.
 Choose **Installer** on the welcome screen or the pinned navigation bar.
 **← Back** returns to the Dashboard. Use **⌘1 / ⌘2** on macOS and **Ctrl+1 / Ctrl+2**
-on Linux and Windows. Both views follow the system appearance until you use
+on Linux and Windows. The footer shows the installed Desktop version.
+Smart Rosary, Privacy and About open in the system browser without interrupting the device session.
+Both views follow the system appearance until you use
 the sun or moon button. The choice is shared and persists across restarts.
 
 ## Connecting
