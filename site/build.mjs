@@ -203,7 +203,15 @@ export function render(lang,history,stamp){
  const [versionLabel,dateLabel,changeLabel,currentNote]=changes[lang];
  const selected=latest || history[0];
  const options=history.map(r=>'<option value="'+r.tag+'"'+(r===selected?' selected':'')+'>'+r.tag+'</option>').join('');
- const notes={'v0.1.7':currentNote,'v0.1.3':first,'v0.1.4':usb,'v0.1.5':updateNotes[lang],'v0.1.6':linkNotes[lang]};
+ const plannerFix={
+   de:'Der Anliegen-Planer bleibt im Tab „Anliegen“. Der Dateibrowser nutzt auch in breiten Fenstern wieder die verfügbare Höhe.',
+   en:'The planner stays in the Intentions tab. The file browser uses the available height again in wide windows.',
+   pl:'Planer jest widoczny tylko w zakładce intencji. W szerokich oknach przeglądarka plików znów wykorzystuje dostępną wysokość.',
+   fr:'Le planificateur reste dans l’onglet des intentions. Dans les fenêtres larges, le navigateur de fichiers retrouve toute la hauteur disponible.',
+   es:'El planificador solo aparece en la pestaña de intenciones. El explorador de archivos vuelve a aprovechar la altura disponible en ventanas anchas.',
+   pt:'O planeador só aparece no separador das intenções. O gestor de ficheiros volta a usar a altura disponível nas janelas largas.'
+ };
+ const notes={'v0.1.8':plannerFix[lang],'v0.1.7':currentNote,'v0.1.3':first,'v0.1.4':usb,'v0.1.5':updateNotes[lang],'v0.1.6':linkNotes[lang]};
  const platformNames=['macOS · Apple Silicon','macOS · Intel','Windows · x64','Linux · AppImage','SHA-256'];
  const rows=history.map(r=>{
    const archive=r.complete && r!==latest
