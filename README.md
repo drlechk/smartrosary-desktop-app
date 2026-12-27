@@ -179,7 +179,7 @@ and no notarization. Windows builds lack a publisher certificate.
 [GitHub Actions](.github/workflows/desktop.yml) tests branches and pull requests.
 Only a pushed tag in the exact format `vMAJOR.MINOR.PATCH` (for example
 `v0.1.0`) enables packaging and release publication. The version comes from
-the tag. Linux builds the shared web files once. Linux runs the Electron tests using Xvfb.
+the tag. Linux builds the shared web files once. macOS runs the Electron tests.
 Each platform packages those same files on its own runner. A separate job
 publishes the four packages and SHA256SUMS.txt after all checks succeed.
 
