@@ -66,6 +66,10 @@ module.exports = async (host,openedLinks) => {
       for (const mode of ['light','dark']) {
         if (await run(doc+'.documentElement.dataset.srTheme')!==mode) await run(doc+'.querySelector("#sr-mode").click()');
         await until(()=>run(doc+'.documentElement.dataset.srTheme==="'+mode+'"'),mode);
+        if(doc==='d' && page!=='dashboard'){
+          const sample=await run('d.defaultView.eval('+JSON.stringify('('+require('./gallery.cjs').toString()+')()')+')');
+          assert.deepEqual(sample,['Lech','esp32-s3-touch-amoled-1-8-portrait',lang]);
+        }
         await delay(460);
         const img=await host.webContents.capturePage();
         require('node:fs').writeFileSync(process.env.ROSARY_GALLERY+'/'+lang+'-'+mode+'-'+page+'.png',img.resize({width:1280}).toPNG());
@@ -103,7 +107,8 @@ module.exports = async (host,openedLinks) => {
   await shot('pinned');
   if (process.env.ROSARY_GALLERY) {
     await run('d.body.style.minHeight="";d.defaultView.scrollTo(0,0)');
-    for (const section of ['overview','intentions','settings','wp']) {
+    host.setContentSize(1280,1120);
+    for (const section of ['overview','intentions','settings','wp','avg']) {
       await run(`d.querySelector('nav a[href="#${section}Title"]').click()`);
       await gallery('d','langSelect',section);
     }

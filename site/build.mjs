@@ -4,6 +4,68 @@ import {resolve} from 'node:path';
 
 export const repo='https://github.com/drlechk/smartrosary-desktop-app';
 export const suffixes=['mac-arm64.dmg','mac-x64.dmg','win-x64.exe','linux-x86_64.AppImage'];
+const tour={
+  "de": [
+    "Statistik",
+    "Zurück",
+    "Weiter",
+    "Pause",
+    "Abspielen",
+    "USB verbindet sich nach kurzen Bluetooth-Abrufen zuverlässiger. Beim Beenden wartet die App auf die Freigabe des Ports.",
+    "Erste vollständige Ausgabe mit Dashboard, Installer, lokalem esptool und MCP für alle drei Plattformen.",
+    "Beispielgerät Lech · 1,8″ Hochformat · Demodaten"
+  ],
+  "en": [
+    "Statistics",
+    "Previous",
+    "Next",
+    "Pause",
+    "Play",
+    "USB tolerates short Bluetooth reads. The app waits for the serial connection to close before exiting.",
+    "First complete release with Dashboard, Installer, local esptool and MCP for all three platforms.",
+    "Sample device Lech · 1.8″ portrait · Demo data"
+  ],
+  "pl": [
+    "Statystyki",
+    "Wstecz",
+    "Dalej",
+    "Wstrzymaj",
+    "Odtwórz",
+    "Połączenie USB toleruje krótkie odczyty Bluetooth. Aplikacja czeka na zwolnienie portu przed zamknięciem.",
+    "Pierwsze pełne wydanie z panelem, instalatorem, lokalnym esptool i MCP dla trzech platform.",
+    "Urządzenie Lech · 1,8″ w pionie · Dane przykładowe"
+  ],
+  "fr": [
+    "Statistiques",
+    "Précédent",
+    "Suivant",
+    "Pause",
+    "Lecture",
+    "La connexion USB tolère les lectures Bluetooth brèves. L’application attend la fermeture du port avant de quitter.",
+    "Première version complète avec tableau de bord, installateur, esptool local et MCP pour les trois plateformes.",
+    "Appareil Lech · 1,8″ en portrait · Données de démonstration"
+  ],
+  "pt": [
+    "Estatísticas",
+    "Anterior",
+    "Seguinte",
+    "Pausa",
+    "Reproduzir",
+    "A ligação USB tolera leituras Bluetooth curtas. A aplicação aguarda a libertação da porta antes de sair.",
+    "Primeira versão completa com painel, instalador, esptool local e MCP para as três plataformas.",
+    "Dispositivo Lech · 1,8″ vertical · Dados de demonstração"
+  ],
+  "es": [
+    "Estadísticas",
+    "Anterior",
+    "Siguiente",
+    "Pausa",
+    "Reproducir",
+    "La conexión USB admite lecturas breves por Bluetooth. La aplicación espera a que se libere el puerto antes de salir.",
+    "Primera versión completa con panel, instalador, esptool local y MCP para las tres plataformas.",
+    "Dispositivo Lech · 1,8″ vertical · Datos de ejemplo"
+  ]
+};
 const labels={
   "de": [
     "Hinweise zum ersten Start",
@@ -94,7 +156,8 @@ export function releases(input){
         const url=repo+'/releases/download/'+tag+'/'+name;
         return r.assets.some(a=>a.name===name && a.size>0 && a.browser_download_url===url)?url:null;
       });
-      return {tag,urls,date:new Date(r.published_at),complete:urls.every(Boolean)};
+      const note=String(r.body||'').split('\n')[0].slice(0,320).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+      return {tag,urls,note,date:new Date(r.published_at),complete:urls.every(Boolean)};
     }).sort((a,b)=>b.tag.slice(1).localeCompare(a.tag.slice(1),'en',{numeric:true}));
 }
 
@@ -106,18 +169,21 @@ export function render(lang,history,stamp){
  const [start,apple,windows,appimage,trust,...captions]=labels[lang];
  const appleLocale={de:'de-de',en:'en-us',fr:'fr-fr',es:'es-es',pt:'pt-pt',pl:'pl-pl'}[lang];
  const hints={macOS:apple+' <a href="https://support.apple.com/'+appleLocale+'/102445">Apple ↗</a>',Windows:windows+' <a href="https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation">Microsoft ↗</a>',Linux:appimage+(latest?'<code>chmod +x '+latest.urls[3].split('/').pop()+'</code>':'')};
- const tile=(title,text,buttons)=>'<article><h3>'+title+'</h3><p>'+text+'</p><div>'+buttons+'</div><details><summary>'+start+'</summary><p>'+hints[title]+'</p></details></article>';
+ const icons={macOS:'apple',Windows:'windows',Linux:'linux'};
+ const tile=(title,text,buttons)=>'<article><h3><img width="26" height="26" src="icons/'+icons[title]+'.svg" alt="">'+title+'</h3><p>'+text+'</p><div>'+buttons+'</div><details><summary>'+start+'</summary><p>'+hints[title]+'</p></details></article>';
  const langs=Object.keys(locales).map(k=>'<option value="'+k+'" '+(lang===k?'selected':'')+'>'+k.toUpperCase()+'</option>').join('');
- const rows=history.map(r=>'<li><a href="'+repo+'/releases/tag/'+r.tag+'">'+r.tag+' ↗</a><time datetime="'+r.date.toISOString()+'">'+date(r.date)+'</time></li>').join('');
- const images=['dashboard','installer','overview','intentions','settings','wp'].map((page,i)=>{
-   const title=['Dashboard',installer,...captions][i],name='screens/'+lang+'-light-'+page+'.webp';
-   return '<a class="shot" href="'+name+'"><img loading="lazy" width="1280" height="848" src="'+name+'" alt="'+title+'"><span>'+title+' ↗</span></a>';
+ const [stats,prev,next,pause,play,usb,first,sample]=tour[lang];
+ const notes={'v0.1.3':first,'v0.1.4':usb};
+ const rows=history.map(r=>'<li><a href="'+repo+'/releases/tag/'+r.tag+'">'+r.tag+' ↗</a><time datetime="'+r.date.toISOString()+'">'+date(r.date)+'</time><p>'+(notes[r.tag]||r.note)+'</p></li>').join('');
+ const images=['overview','avg','intentions','settings','wp','installer'].map((page,i)=>{
+   const title=[captions[0],stats,captions[1],captions[2],captions[3],installer][i],name='screens/'+lang+'-light-'+page+'.webp';
+   return '<a class="shot" href="'+name+'"><img loading="lazy" width="1280" height="1120" src="'+name+'" alt="'+title+'"></a>';
  }).join('');
  return `<!doctype html>
 <html lang="${lang}" data-site="desktop"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Smart Rosary Desktop · ${download}</title><meta name="description" content="${lead}">
 <link rel="icon" href="favicon.svg"><link rel="stylesheet" href="design/base.css"><link rel="stylesheet" href="page.css"><script defer src="page.js"></script></head>
-<body><header class="sr-mast"><a class="sr-home" href="../smartrosary/${lang}.html"><img width="38" height="38" src="favicon.svg" alt=""><span class="sr-wordmark">Smart Rosary<span>Desktop</span></span></a><nav><a href="#history">${log}</a><a href="#screens">${shots}</a></nav><button id="sr-mode" aria-label="${mode}">◐</button><select aria-label="Language">${langs}</select></header>
+<body><header class="sr-mast"><a class="sr-home" href="../smartrosary/${lang}.html"><img width="38" height="38" src="favicon.svg" alt=""><span class="sr-wordmark">Smart Rosary<span>Desktop</span></span></a><div class="lang"><button id="sr-mode" aria-label="${mode}">◐</button><select id="langSelect" class="sr-language" aria-label="Language">${langs}</select></div></header>
 <main><div class="card"><div class="hero sr-sky"><h1>Smart Rosary Desktop</h1></div><div class="sr-intro"><p>${lead}</p>
 <a href="${repo}#${lang}">${help} ↗</a></div>
 <section><h2>${download} ${latest?.tag||''}</h2><div class="platforms">
@@ -125,8 +191,9 @@ ${tile('macOS',mac,link(0,'Apple Silicon')+link(1,'Intel'))}
 ${tile('Windows',win,link(2,'Setup · x64'))}
 ${tile('Linux',linux,link(3,'AppImage · x86-64'))}</div>
 <p class="warning">${trust}</p><div class="links"><a href="${repo}/releases">GitHub Releases ↗</a>${latest?'<a href="'+latest.urls[4]+'">SHA-256</a>':''}</div></section>
-<section id="history"><h2>${log}</h2><ul>${rows||'<li><a href="'+repo+'/releases">GitHub Releases ↗</a></li>'}</ul></section>
-<section id="screens"><h2>${shots}</h2><div class="gallery">${images}</div></section></div></main><dialog><button aria-label="${captions[4]}">×</button><img alt=""></dialog>
+<section id="screens" aria-label="${shots}"><h2>${shots}</h2><p class="sample">${sample}</p><div class="gallery">${images}</div>
+<p class="caption"></p><div class="controls"><button id="prev" aria-label="${prev}">←</button><button id="play" data-pause="${pause}" data-play="${play}" aria-label="${pause}">Ⅱ</button><button id="next" aria-label="${next}">→</button></div><output></output></section></div>
+<section id="history" class="card"><h2>${log}</h2><ul>${rows||'<li><a href="'+repo+'/releases">GitHub Releases ↗</a></li>'}</ul></section></main><dialog><button aria-label="${captions[4]}">×</button><img alt=""></dialog>
 <footer><span>${deployed} · <time datetime="${stamp.toISOString()}">${date(stamp,true)} UTC</time></span><a href="${repo}">GitHub ↗</a></footer></body></html>`;
 }
 
@@ -134,7 +201,7 @@ if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url))
  const history=releases(JSON.parse(readFileSync(process.argv[2])));
  const output=process.argv[3]||'_site', stamp=new Date();
  mkdirSync(output+'/design',{recursive:true});
- for(const name of ['screens','page.css','page.js']) cpSync('site/'+name,output+'/'+name,{recursive:true});
+ for(const name of ['icons','screens','page.css','page.js']) cpSync('site/'+name,output+'/'+name,{recursive:true});
  for(const name of ['favicon.svg',...['manrope.woff2','Manrope-LICENSE.txt','base.css','night.svg','sky.svg'].map(n=>'design/'+n)])
    cpSync('sources/smartrosary-dashboard/'+name,output+'/'+name);
  for(const lang of Object.keys(locales))writeFileSync(output+'/'+lang+'.html',render(lang,history,stamp));

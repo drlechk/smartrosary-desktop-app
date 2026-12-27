@@ -231,3 +231,5 @@ Pages is built from public GitHub Releases. The Desktop workflow completion trig
 ### macOS release runner
 
 By default GitHub hosts the builds. The tagged macOS package job runs the Electron smoke test and builds both architectures. During a hosted capacity outage, a maintainer can temporarily set the repository variable `SMARTROSARY_RELEASE_MAC` to a unique label on a single-use runner for this repository. Queue only a reviewed tag, remove the override after scheduling, and stop the runner after one job. Avoid persistent personal runners on public projects. Branches and pull requests always use hosted runners.
+
+The download page uses the [Simple Icons 11.15.0](https://github.com/simple-icons/simple-icons/tree/11.15.0) Apple, Windows and Linux marks under [CC0](site/icons/LICENSE.md). Trademarks belong to their owners. The localized Electron gallery uses simulated readings for a portrait 1.8-inch device named Lech. Set `ROSARY_GALLERY` to an existing output directory when running `npm run test:electron` to regenerate the PNG captures.

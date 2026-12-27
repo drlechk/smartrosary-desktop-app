@@ -13,8 +13,11 @@ test('Pages selects complete published releases, with separate downloads and all
   assert.equal(html.match(/<details>/g).length,3);
   assert.match(html,/chmod \+x SmartRosary-0\.1\.10-linux-x86_64.AppImage/);
   assert.equal(html.match(/class="shot"/g).length,6);
+  assert.ok(html.indexOf('id="history"')>html.indexOf('id="screens"'));
+  assert.ok(!html.includes('<nav>'));
+  for(const name of ['windows','apple','linux'])assert.ok(html.includes('icons/'+name+'.svg'));
   if(lang==='de')assert.match(html,/Weitere Informationen.*Trotzdem ausführen/);
-  for(const mode of ['light','dark'])for(const page of ['dashboard','installer','overview','intentions','settings','wp']){
+  for(const mode of ['light','dark'])for(const page of ['avg','installer','overview','intentions','settings','wp']){
     assert.ok(require('node:fs').statSync('site/screens/'+lang+'-'+mode+'-'+page+'.webp').size>1000);
   }
  }
