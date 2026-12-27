@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const {Menu,nativeTheme,session,BrowserWindow} = require('electron');
+const {app,Menu,nativeTheme,session,BrowserWindow} = require('electron');
 const {setTimeout: delay} = require('node:timers/promises');
 async function until(test, name) {
   for (let i=0; i<100; ++i) {
@@ -9,6 +9,8 @@ async function until(test, name) {
   throw Error('Timed out waiting for '+name);
 }
 module.exports = async (host,openedLinks) => {
+  if(process.platform==='darwin')assert.equal(app.dock.isVisible(),false);
+  assert.equal(host.isVisible(),false);
   const run = script => host.webContents.executeJavaScript(script,true);
   async function shot(name) {
     if (!process.env.ROSARY_PREVIEW) return;
@@ -81,7 +83,7 @@ module.exports = async (host,openedLinks) => {
   }
   // Use only simulated devices and the smoke profile for public screenshots.
   async function gallery(doc,selector,page) {
-    if (!process.env.ROSARY_GALLERY) return;
+    if (!process.env.ROSARY_GALLERY || (process.env.ROSARY_SECTION && process.env.ROSARY_SECTION!==page)) return;
     for (const lang of ['de','en','es','fr','pl','pt']) {
       await run('(()=>{const el='+doc+'.querySelector("#'+selector+'");el.value="'+lang+'";el.dispatchEvent(new Event("change"))})()');
       await until(()=>run(doc+'.documentElement.lang==="'+lang+'"'),lang);
@@ -94,6 +96,8 @@ module.exports = async (host,openedLinks) => {
         }
         await delay(460);
         const img=await host.webContents.capturePage();
+        // Clear synthetic editor rows before the real Dashboard changes language.
+        if(page==='intentions')await run('d.defaultView.galleryPlanner.onDisconnected()');
         require('node:fs').writeFileSync(process.env.ROSARY_GALLERY+'/'+lang+'-'+mode+'-'+page+'.png',img.resize({width:1280}).toPNG());
       }
     }
@@ -108,6 +112,19 @@ module.exports = async (host,openedLinks) => {
   assert.equal(await run('i.querySelectorAll("#firmwareHardware option").length'),4);
   assert.equal(await run('!!i.defaultView.navigator.serial && !!i.defaultView.navigator.bluetooth'),true);
   assert.equal(await run('i.defaultView.fetch("firmware/firmware.bin").then(r=>r.arrayBuffer()).then(b=>b.byteLength>100000)'),true);
+  assert.ok(await run(`(()=>{
+    if(i.querySelector('#usbBox .footer') || !i.querySelector('#desktopInstall'))return false;
+    const test=installProgress(i);
+    const dialog=i.querySelector('body > dialog:last-child');
+    test.begin();
+    const meter=dialog.querySelector('progress');
+    const before=dialog.open && !meter.hasAttribute('value');
+    test.update(46);
+    const shown=meter.value===46 && dialog.innerText.includes('46 %') && !/esptool/i.test(dialog.innerText);
+    test.end();
+    dialog.remove();
+    return before && shown && !dialog.open;
+  })()`));
   await gallery('i','uiLangSelect','installer');
   for (const [doc,mode] of [['i','dark'],['d','light']]) {
     await run(doc+'.querySelector("#sr-mode").click()');

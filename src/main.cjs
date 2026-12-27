@@ -20,6 +20,24 @@ const icons = app.isPackaged ? path.join(process.resourcesPath,'icons') : path.r
 if (process.platform === 'win32') app.setAppUserModelId('net.smartrosary.desktop');
 if (smoke) app.setPath('userData',require('node:fs').mkdtempSync(path.join(app.getPath('temp'),'rosary-test-')));
 
+// Test windows never share a user profile or appear as another Dock app.
+if (mac && smoke) app.dock.hide();
+const primary = smoke || app.requestSingleInstanceLock();
+if (!primary) {
+  if (mac) app.dock.hide();
+  app.quit();
+} else if (!smoke) {
+  app.on('second-instance',()=>{
+    if (!host || host.isDestroyed()) {
+      if (app.isReady() && !quitting) void createWindow();
+      return;
+    }
+    if (host.isMinimized()) host.restore();
+    host.show();
+    host.focus();
+  });
+}
+
 const usbLabels={
   de:['Abbrechen','Auswahl installieren','Alle Daten löschen und installieren'],
   en:['Cancel','Install selection','Erase all data and install'],
@@ -127,7 +145,8 @@ app.on('before-quit',event=>{
   if (writing) { event.preventDefault(); return; }
   quitting=true;
 });
-app.whenReady().then(async () => {
+if (primary) app.whenReady().then(async () => {
+  if (mac && smoke) app.setActivationPolicy('prohibited');
   const ses = session.defaultSession;
   // The firmware accepts localhost Dashboard origins. Electron serves this
   // origin internally, without binding a port or trusting a local HTTP server.
@@ -203,10 +222,24 @@ app.whenReady().then(async () => {
         progress:n=>{ if (trusted(sender)) sender.send('usb-progress',n); },
         confirm:async ({model,port,erase,files})=>{
           const labels=usbLabels[input.lang] || usbLabels.en;
+          const parts={
+            de:['System','Sprachen','Anliegen','Bilder','Audio','Werkseinstellungen'],
+            en:['System','Languages','Intentions','Images','Audio','Factory settings'],
+            es:['Sistema','Idiomas','Intenciones','Imágenes','Audio','Ajustes de fábrica'],
+            fr:['Système','Langues','Intentions','Images','Audio','Réglages d’usine'],
+            it:['Sistema','Lingue','Intenzioni','Immagini','Audio','Impostazioni di fabbrica'],
+            pl:['System','Języki','Intencje','Obrazy','Dźwięk','Ustawienia fabryczne'],
+            pt:['Sistema','Idiomas','Intenções','Imagens','Áudio','Definições de fábrica']
+          };
+          const names=parts[input.lang] || parts.en;
+          const scope=['firmware','nvslang','nvsints','wallpaper','audio-rosary','nvsprefs']
+            .flatMap((key,i)=>files.includes(key)?[names[i]]:[]);
+          const display={'esp32-c3-01':'ESP32-C3 · 1.28″','esp32-s3-touch-amoled-1-75':'AMOLED · 1.75″',
+            'esp32-s3-touch-amoled-1-8-portrait':'AMOLED · 1.8″ ↕','esp32-s3-touch-amoled-1-8-landscape':'AMOLED · 1.8″ ↔'};
           const result=await dialog.showMessageBox(host,{
-            type:erase?'warning':'question',title:'Smart Rosary · esptool',
+            type:erase?'warning':'question',title:'Smart Rosary · USB',
             message:erase?labels[2]:labels[1],
-            detail:[model,port,files.join(' · ')].join('\n'),
+            detail:[display[model] || model,port,scope.join(' · ')].join('\n'),
             buttons:[labels[0],erase?labels[2]:labels[1]],cancelId:0,defaultId:0,noLink:true
           });
           return result.response===1;

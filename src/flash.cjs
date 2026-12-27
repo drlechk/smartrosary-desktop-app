@@ -29,11 +29,18 @@ function invoke(tool,args,cwd,progress) {
     const child=spawn(tool,args,{cwd,windowsHide:true,stdio:['ignore','pipe','pipe']});
     child.once('error',()=>reject(Error('tool')));
     child.once('close',code=>code===0 ? resolve() : reject(Error('device')));
-    child.stderr.resume();
-    child.stdout.on('data',chunk=>{
-      const match=chunk.toString().match(/(\d{1,3})(?:\.\d+)?\s*%/);
-      if (match) progress(Math.min(100,Number(match[1])));
-    });
+    // esptool may split a percentage across pipe chunks, or emit several
+    // updates per chunk. Keep only the unfinished numeric suffix.
+    for(const stream of [child.stdout,child.stderr]){
+      let pending='';
+      stream.on('data',chunk=>{
+        const text=pending+chunk.toString();
+        for(const m of text.matchAll(/(\d{1,3}(?:\.\d+)?)\s*%/g)){
+          if(Number(m[1])<=100)progress(Number(m[1]));
+        }
+        pending=text.match(/\d{1,3}(?:\.\d*)?\s*$/)?.[0].slice(-12) || '';
+      });
+    }
   });
 }
 
@@ -99,9 +106,21 @@ async function flash({root,input,port,tool,confirm,progress,run=invoke}) {
   const {files,family,table,merge}=await plan(root,input);
   const chip=family.toLowerCase().replace('-','');
   const temp=await fs.mkdtemp(path.join(os.tmpdir(),'smartrosary-'));
+  // The tool reports per-file progress, including preliminary reads. Only
+  // count the final write, weighted by image size. Reserve completion for exit 0.
+  let index=0, written=0, last=-1;
+  const total=files.reduce((sum,f)=>sum+f.data.length,0);
+  function transfer(percent){
+    if (!files[index] || !Number.isFinite(percent) || percent<0 || percent>100) return;
+    const size=files[index].data.length;
+    const value=Math.min(99,Math.floor((written*100+size*percent)/total));
+    if(value>last){last=value;progress?.(value);}
+    if(percent===100){index++;written+=size;}
+  }
   const command=(...args)=>{
     if (!port.valid()) throw Error('port');
-    return run(tool,['--chip',chip,'--port',device,'--baud','460800',...args],temp,progress);
+    return run(tool,['--chip',chip,'--port',device,'--baud','460800',...args],temp,
+      args[0]==='write-flash' ? transfer : ()=>{});
   };
   async function read(address,size) {
     const name=path.join(temp,'read-'+address+'.bin');
@@ -152,7 +171,9 @@ async function flash({root,input,port,tool,confirm,progress,run=invoke}) {
       args.push(hex(file.address),name);
     }
     if (!await confirm({model:input.model,port:device,erase:input.erase,files:files.map(f=>f.name)})) return 'cancelled';
+    transfer(0);
     await command('write-flash',...(input.erase?['--erase-all']:[]),...args);
+    progress?.(100);
     return 'done';
   } finally { await fs.rm(temp,{recursive:true,force:true}); }
 }

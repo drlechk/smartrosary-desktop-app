@@ -116,3 +116,12 @@ test('MCP exports stay private to the application menu and match the pinned skil
     assert.equal(asset('web',base+'mcp/'+file),undefined);
   }
 });
+
+test('DMG uses a separate macOS volume icon, keeping the application icon independent',()=>{
+  const {build}=require('../package.json');
+  assert.equal(build.dmg.icon,'build/volume.icns');
+  const bytes=fs.readFileSync(build.dmg.icon);
+  assert.equal(bytes.toString('ascii',0,4),'icns');
+  assert.equal(bytes.readUInt32BE(4),bytes.length);
+  assert.notEqual(build.mac.icon,build.dmg.icon);
+});

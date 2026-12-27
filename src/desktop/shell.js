@@ -132,6 +132,48 @@ async function prepareNative(doc,source) {
   return {model:manifest.smartrosary_device,partial:manifest.smartrosary_partial,
     erase:manifest.smartrosary_erase,months:manifest.smartrosary_months,lang:doc.documentElement.lang,parts};
 }
+function installProgress(doc){
+  const copy={
+    de:['Installation vorbereiten …','Installation läuft','Bitte lass das USB-Kabel angeschlossen.','Installation abgeschlossen.'],
+    en:['Preparing installation…','Installing','Keep the USB cable connected.','Installation complete.'],
+    fr:['Préparation de l’installation…','Installation en cours','Laisse le câble USB branché.','Installation terminée.'],
+    es:['Preparando la instalación…','Instalando','Mantén el cable USB conectado.','Instalación completada.'],
+    it:['Preparazione…','Installazione in corso','Lascia collegato il cavo USB.','Installazione completata.'],
+    pt:['A preparar a instalação…','A instalar','Mantém o cabo USB ligado.','Instalação concluída.'],
+    pl:['Przygotowywanie instalacji…','Trwa instalacja','Nie odłączaj kabla USB.','Instalacja zakończona.']
+  };
+  const words=()=>copy[doc.documentElement.lang]||copy.en;
+  const dialog=doc.createElement('dialog');
+  dialog.id='desktopInstall';
+  dialog.setAttribute('aria-labelledby','desktopInstallLabel');
+  dialog.style.cssText='max-width:min(420px,90vw);border:1px solid var(--sr-line);border-radius:20px;padding:26px;text-align:center;background:var(--sr-card);color:var(--sr-ink)';
+  const label=doc.createElement('strong');
+  label.id='desktopInstallLabel';
+  label.setAttribute('role','status');
+  const bar=doc.createElement('progress');
+  bar.max=100;
+  bar.setAttribute('aria-labelledby',label.id);
+  bar.style.cssText='display:block;width:100%;margin:16px 0;accent-color:var(--sr-blue)';
+  const hint=doc.createElement('span');
+  dialog.append(label,bar,hint);
+  dialog.oncancel=e=>e.preventDefault();
+  doc.body.append(dialog);
+  return {
+    begin(){
+      bar.removeAttribute('value');
+      label.textContent=words()[0];
+      hint.textContent=words()[2];
+      dialog.showModal();
+    },
+    update(value){
+      if(!dialog.open || !Number.isInteger(value) || value<0 || value>100)return;
+      bar.value=value;
+      label.textContent=words()[1]+' · '+value+' %';
+    },
+    success:()=>words()[3],
+    end(){dialog.close();}
+  };
+}
 function installer(doc) {
   connection.attach(doc.defaultView);
   const component=doc.querySelector('esp-web-install-button');
@@ -141,18 +183,15 @@ function installer(doc) {
   status.setAttribute('role','status');
   status.style.cssText='text-align:center;color:var(--sr-ink);font-weight:600';
   doc.getElementById('flashAction').after(status);
-  const credit=doc.querySelector('a[href*="esp-web-tools"]');
-  if (credit) {
-    credit.href='https://github.com/espressif/esptool';
-    credit.textContent='Espressif esptool';
-  }
+  doc.querySelector('#usbBox .footer')?.remove();
+  const feedback=installProgress(doc);
   activate.addEventListener('click',async event=>{
     if (!event.isTrusted || installing || activate.disabled || !component.manifest) return;
     installing=true;
     const frame=doc.defaultView;
     const source=component.manifest;
     const before=activate.textContent;
-    const update=e=>{activate.textContent='esptool · '+e.detail+' %';};
+    const update=e=>feedback.update(e.detail);
     activate.disabled=true;
     status.textContent='';
     let port;
@@ -161,23 +200,22 @@ function installer(doc) {
       port=await frame.navigator.serial.requestPort();
       frame.navigator.serial.addEventListener('disconnect',unplug);
       if (source!==component.manifest) throw Error('selection');
+      feedback.begin();
       const payload=await prepareNative(doc,source);
       if (source!==component.manifest) throw Error('selection');
-      activate.textContent='esptool …';
-      doc.querySelector('main').inert=true;
       addEventListener('usb-progress',update);
       const result=await desktopUSB.install(payload);
-      if (result==='done') status.textContent='✓ esptool · '+payload.model;
+      if (result==='done') status.textContent='✓ '+feedback.success();
       else if (result==='cancelled') status.textContent=frame.t('usbCancelled');
       else if (result==='layout') status.textContent=frame.t('usbUnsafe');
-      else status.textContent='esptool · '+(usbErrors[doc.documentElement.lang]||usbErrors.en);
+      else status.textContent=(usbErrors[doc.documentElement.lang]||usbErrors.en);
     } catch(error) {
       status.textContent=error.name==='NotFoundError' ? frame.t('usbCancelled') :
-        'esptool · '+(usbErrors[doc.documentElement.lang]||usbErrors.en);
+        (usbErrors[doc.documentElement.lang]||usbErrors.en);
     } finally {
       removeEventListener('usb-progress',update);
       frame.navigator.serial.removeEventListener('disconnect',unplug);
-      doc.querySelector('main').inert=false;
+      feedback.end();
       activate.textContent=before;
       const erase=doc.getElementById('usbErase');
       if (erase.checked) {

@@ -47,6 +47,36 @@ module.exports = async function connected() {
   for(const id of ['refreshBtn','backupAllBtn','restoreAllBtn','resetAllBtn'])el(id).disabled=false;
   for(const id of ['liveSD','liveMuted','speakerMuted'])el(id).hidden=false;
   el('intentionsEditor').open=true;
+  if(!el('intentionsCard').classList.contains('sr-inactive')){
+    const examples={
+      de:['Für den Frieden','Für die Kranken'],en:['For peace','For the sick'],
+      pl:['O pokój','Za chorych'],es:['Por la paz','Por los enfermos'],
+      fr:['Pour la paix','Pour les malades'],pt:['Pela paz','Pelos doentes']
+    };
+    if(!window.galleryPlanner){
+      const {initIntentions}=await import('./js/intentions.js');
+      const {initPrayerWallpapers}=await import('./js/prayer-wallpapers.js');
+      const encode=v=>new TextEncoder().encode(JSON.stringify(v));
+      const names=()=>examples[document.documentElement.lang]||examples.en;
+      let slot=0;
+      const client={
+        consentOk:true,chUi:{},chCtrl:{},waitReady:async()=>{},
+        chIntentions:{readValue:async()=>encode({present:true,count:2,auto:true,selected:1,hideExpired:false,visible:2})},
+        chIntentEntry:{writeValue:async b=>{slot=b[0];},readValue:async()=>encode({index:slot,present:true,
+          title:names()[slot],desc:names()[slot],start:Date.UTC(2026,11+slot,1)/1000,end:Date.UTC(2027,slot,1)/1000-1,set:slot+1,part:slot+1})},
+        requestUiCommand:async(cmd,{page})=>({ok:true,page,enabled:true,intentionCount:2,overridePages:0,
+          tokens:['1','2'],titles:names(),files:page===5?['','']:Array(7).fill('')})
+      };
+      const backgrounds=initPrayerWallpapers(client,()=>[],()=>({presets:[]}));
+      window.galleryPlanner=initIntentions({client,backgrounds,setStatus(){},getDeviceLanguage:()=>document.documentElement.lang});
+
+      await backgrounds.load();
+    }
+    window.galleryPlanner.onConnected();
+    if(!await window.galleryPlanner.refresh({silent:true}))throw Error('Missing sample schedule');
+    el('intentionsTable').querySelector('.intentions-toggle').click();
+    window.scrollTo(0,0);
+  }
   el('wpCard').classList.remove('wp-muted');
   window.galleryLive.settings(settings);
   window.galleryLive.metrics({soc:82,rtc});

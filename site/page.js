@@ -20,7 +20,7 @@ document.querySelector('#sr-mode').onclick=()=>{
  try{localStorage.setItem('dashboard-theme',saved)}catch{}
  apply();
 };
-document.querySelector('select').onchange=e=>location.assign(e.target.value+'.html'+location.hash);
+document.querySelector('header select').onchange=e=>location.assign(e.target.value+'.html'+location.hash);
 pref.addEventListener('change',apply);
 apply();
 const dialog=document.querySelector('dialog');
@@ -87,3 +87,24 @@ dialog.addEventListener('close',schedule);
 document.addEventListener('visibilitychange',schedule);
 reduced.onchange=()=>{paused=reduced.matches;move(0)};
 move(0);
+
+const version=document.querySelector('#changelogVersion');
+const entries=[...document.querySelectorAll('#history li')];
+function showVersion(tag){
+ const selected=entries.find(entry=>entry.id===tag);
+ if(!selected)return;
+ version.value=selected.id;
+ for(const entry of entries)entry.hidden=entry!==selected;
+}
+function fromLink(){
+ const tag=location.hash.slice(1);
+ if(!entries.some(entry=>entry.id===tag))return;
+ showVersion(tag);
+ document.getElementById('history').scrollIntoView();
+}
+version.onchange=()=>{
+ showVersion(version.value);
+ history.replaceState(null,'','#'+version.value);
+};
+window.addEventListener('hashchange',fromLink);
+fromLink();

@@ -4,6 +4,14 @@ import {resolve} from 'node:path';
 
 export const repo='https://github.com/drlechk/smartrosary-desktop-app';
 export const suffixes=['mac-arm64.dmg','mac-x64.dmg','win-x64.exe','linux-x86_64.AppImage'];
+const changes={
+ de:['Version','Datum','Änderungen','Die USB-Verbindung kann sich nach einer ausgebliebenen Antwort erholen. Ein zweiter Start öffnet das vorhandene Fenster. Der Anliegen-Planer ordnet Datumsfelder neu, durchsucht interne und microSD-Bilder und bestätigt gespeicherte Zuordnungen. Ein Fortschrittsbalken zeigt die USB-Installation. Die Tonauswahl steht direkt im USB-Bereich. Das macOS-Volume hat ein abgerundetes Symbol.'],
+ en:['Version','Date','Changes','USB can recover after a missed reply. Launching again focuses the existing window. The planner aligns dates, searches internal and microSD images and confirms saved assignments. USB installation shows progress and uses a single sound picker. The macOS volume icon has rounded corners.'],
+ fr:['Version','Date','Modifications','La connexion USB peut reprendre après une réponse manquante. Relancer l’application réaffiche la fenêtre ouverte. Le planning aligne les dates, recherche les images internes et microSD et confirme leur enregistrement. La progression et le choix des sons sont regroupés dans l’installation USB. L’icône du volume macOS est arrondie.'],
+ es:['Versión','Fecha','Cambios','La conexión USB puede recuperarse si falta una respuesta. Al iniciar de nuevo se muestra la ventana existente. El planificador alinea las fechas, busca imágenes internas y en la microSD y confirma la asignación guardada. La instalación USB muestra el progreso y un único selector de sonidos. El icono del volumen de macOS tiene esquinas redondeadas.'],
+ pl:['Wersja','Data','Zmiany','Połączenie USB może zostać wznowione po braku odpowiedzi. Kolejne uruchomienie przywraca otwarte okno. Harmonogram wyrównuje pola dat, pozwala wyszukiwać obrazy w pamięci i na microSD oraz potwierdza zapis. Instalator USB pokazuje postęp i jeden wybór dźwięków. Ikona woluminu macOS ma zaokrąglone rogi.'],
+ pt:['Versão','Data','Alterações','A ligação USB pode ser retomada após uma resposta em falta. Ao iniciar novamente, a janela aberta volta ao primeiro plano. O planeador alinha as datas, pesquisa imagens internas e no cartão microSD e confirma a gravação. A instalação USB mostra o progresso e um único seletor de sons. O ícone do volume macOS tem cantos arredondados.']
+};
 const linkNotes={
   de:'Das Download-Menü und der Update-Hinweis öffnen die Desktop-Seite in deiner Sprache. Über „Anleitung“ gelangst du direkt zum Dashboard-Handbuch.',
   en:'The download menu and update banner open the Desktop page in your language. Instructions take you directly to the Dashboard guide.',
@@ -192,14 +200,17 @@ export function render(lang,history,stamp){
  const tile=(title,text,buttons)=>'<article><h3><img width="26" height="26" src="icons/'+icons[title]+'.svg" alt="">'+title+'</h3><p>'+text+'</p><div>'+buttons+'</div><details><summary>'+start+'</summary><p>'+hints[title]+'</p></details></article>';
  const langs=Object.keys(locales).map(k=>'<option value="'+k+'" '+(lang===k?'selected':'')+'>'+k.toUpperCase()+'</option>').join('');
  const [stats,prev,next,pause,play,usb,first,sample]=tour[lang];
- const notes={'v0.1.3':first,'v0.1.4':usb,'v0.1.5':updateNotes[lang],'v0.1.6':linkNotes[lang]};
+ const [versionLabel,dateLabel,changeLabel,currentNote]=changes[lang];
+ const selected=latest || history[0];
+ const options=history.map(r=>'<option value="'+r.tag+'"'+(r===selected?' selected':'')+'>'+r.tag+'</option>').join('');
+ const notes={'v0.1.7':currentNote,'v0.1.3':first,'v0.1.4':usb,'v0.1.5':updateNotes[lang],'v0.1.6':linkNotes[lang]};
  const platformNames=['macOS · Apple Silicon','macOS · Intel','Windows · x64','Linux · AppImage','SHA-256'];
  const rows=history.map(r=>{
    const archive=r.complete && r!==latest
      ? '<details class="archive"><summary>'+download+' '+r.tag+'</summary><div class="links">'+
        r.urls.map((url,i)=>'<a href="'+url+'">'+platformNames[i]+'</a>').join('')+'</div></details>' : '';
-   return '<li id="'+r.tag+'"><a href="#'+r.tag+'">'+r.tag+'</a><time datetime="'+r.date.toISOString()+'">'+
-     date(r.date)+'</time><p>'+(notes[r.tag]||r.note)+'</p>'+archive+'</li>';
+   return '<li id="'+r.tag+'"'+(r===selected?'':' hidden')+'><time datetime="'+r.date.toISOString()+'">'+
+     dateLabel+' · '+date(r.date)+'</time><p><strong>'+changeLabel+'</strong><span>'+(notes[r.tag]||r.note||r.tag)+'</span></p>'+archive+'</li>';
  }).join('');
  const images=['overview','avg','intentions','settings','wp','installer'].map((page,i)=>{
    const title=[captions[0],stats,captions[1],captions[2],captions[3],installer][i],name='screens/'+lang+'-light-'+page+'.webp';
@@ -219,7 +230,9 @@ ${tile('Linux',linux,link(3,'AppImage · x86-64'))}</div>
 <p class="warning">${trust}</p><div class="links"><a href="#history">${log} ↓</a>${latest?'<a href="'+latest.urls[4]+'">SHA-256</a>':''}</div></section>
 <section id="screens" aria-label="${shots}"><h2>${shots}</h2><p class="sample">${sample}</p><div class="gallery">${images}</div>
 <p class="caption"></p><div class="controls"><button id="prev" aria-label="${prev}">←</button><button id="play" data-pause="${pause}" data-play="${play}" aria-label="${pause}">Ⅱ</button><button id="next" aria-label="${next}">→</button></div><output></output></section></div>
-<section id="history" class="card"><h2>${log}</h2><ul>${rows}</ul></section></main><dialog><button aria-label="${captions[4]}">×</button><img alt=""></dialog>
+<section id="history" class="card"><h2>${log}</h2>
+<label for="changelogVersion">${versionLabel}<select id="changelogVersion"${selected?'':' disabled'}>${options}</select></label>
+<ul aria-live="polite">${rows}</ul></section></main><dialog><button aria-label="${captions[4]}">×</button><img alt=""></dialog>
 <footer><span>${deployed} · <time datetime="${stamp.toISOString()}">${date(stamp,true)} UTC</time></span><a href="${repo}">GitHub ↗</a></footer></body></html>`;
 }
 

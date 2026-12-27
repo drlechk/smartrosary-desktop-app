@@ -11,7 +11,10 @@ test('Pages selects complete published releases, with separate downloads and all
   const html=render(lang,history,new Date());
   assert.equal(html.split('/download/v0.1.10/').length,6);
   assert.ok(html.includes('href="https://drlechk.github.io/smartrosary-howto/howto/dashboard-'+lang+'.html"'));
-  assert.ok(html.includes('href="#v0.1.9"'));
+  assert.ok(html.includes('<option value="v0.1.10" selected>'));
+  assert.ok(html.includes('<li id="v0.1.9" hidden>'));
+  assert.ok(html.includes('<li id="v0.1.11" hidden>'));
+  assert.equal((html.match(/<li id="v[^"]+">/g)||[]).length,1);
   assert.equal(html.split('/download/v0.1.9/').length,6);
   assert.ok(!html.includes('/download/v0.1.11/'));
   assert.doesNotMatch(html,/\/releases(?!\/download\/)/);

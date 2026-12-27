@@ -95,3 +95,29 @@ test('only platform serial names can reach esptool',()=>{
   for(const name of ['--erase-all','/etc/passwd','../ttyUSB0','/dev/ttyUSB1/../../sda',''])
     assert.throws(()=>serialPath(name,'linux'));
 });
+
+test('USB progress ignores preparation and reserves completion for the successful write',async()=>{
+  for (const fail of [true,false]){
+    const {opts}=setup('esp32-s3-touch-amoled-1-8-portrait');
+    const events=[];
+    const run=opts.run;
+    opts.progress=n=>events.push(n);
+    opts.run=async(tool,args,temp,progress)=>{
+      await run(tool,args,temp);
+      if(args.includes('read-flash')){
+        progress(100);
+        assert.deepEqual(events,[]);
+        return;
+      }
+      for(let i=args.indexOf('write-flash')+2;i<args.length;i+=2){
+        progress(25);progress(75);progress(100);
+      }
+      assert.equal(events.at(-1),99);
+      if(fail)throw Error('device');
+    };
+    if(fail)await assert.rejects(flash(opts),/device/);
+    else await flash(opts);
+    assert.equal(events.at(-1),fail?99:100);
+    assert.ok(events.every((n,i)=>i===0||n>events[i-1]));
+  }
+});

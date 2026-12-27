@@ -147,7 +147,11 @@ the sun or moon button. The choice is shared and persists across restarts.
 - If the device is unavailable or you change transports, select the device in the chooser. Check the board and orientation before flashing. ESP32-C3 uses Bluetooth for Dashboard access. USB installation is separate. A full erase deletes user data.
 - The build ships the selected firmware, language, intention, wallpaper and audio packages. Optional online audio and wallpaper libraries need Internet access. Help links open in your default browser. Use Smart Rosary → MCP & Skill for the bundled bridge and setup instructions. The desktop app does not open a local listening port.
 
-A USB Dashboard connection reserves the device until disconnect. If a brief Bluetooth read is in progress, the app waits and retries only a rejected session opening on the same port. A missing opening acknowledgement is checked with a ping. No settings, flash or consent messages are replayed. Keep the cable connected when closing the window so the final disconnect can finish. If a client lost the link, firmware 2.20 may retain its previous session for 45 seconds. Avoid concurrent attempts from Companion, Home Assistant and another Dashboard.
+A USB Dashboard connection reserves the device until disconnect. If a brief Bluetooth read is in progress, the app waits and retries only a rejected session opening on the same port. A missing opening acknowledgement is checked with a ping. An explicit refusal permits one more greeting before consent. Refresh serializes reads and suspends periodic polls. A reconnect on the same port may close an abandoned session owned by this window. No settings, flash or consent messages are replayed. Keep the cable connected when closing the window so the final disconnect can finish. If a client lost the link, firmware 2.20 may retain its previous session for 45 seconds. Avoid concurrent attempts from Companion, Home Assistant and another Dashboard.
+
+The Desktop window is single-instance. On macOS, automated smoke runs suppress Dock activation. Finder uses a separate masked disk icon. Regenerate it with `swift scripts/volume-icon.swift` when the logo changes.
+
+In the planner, use the pencil to edit dates and the arrow to read the full text. Image search includes microSD when supported. Each image assignment is saved immediately and confirmed from the device response. Saving it again requires an explicit action and a matching current assignment.
 
 ## Native USB installation
 
@@ -158,7 +162,7 @@ data images. The desktop process checks the selected serial port, chip family,
 partition table and file sizes. The USB action reads device metadata and can
 reset the board. Only a separate confirmation starts writing. Check the model
 and orientation in this dialog. The chip family alone cannot distinguish S3
-display variants.
+display variants. The progress bar is indeterminate during preparation and uses image sizes to estimate transfer progress. Completion requires a successful tool exit.
 
 A partial firmware update uses the active OTA slot. An intentions update
 without erase merges installed entries. A confirmed full erase includes
@@ -245,3 +249,5 @@ Pages is built from public GitHub Releases. The Desktop workflow completion trig
 By default GitHub hosts the builds. The tagged macOS package job runs the Electron smoke test and builds both architectures. During a hosted capacity outage, a maintainer can temporarily set the repository variable `SMARTROSARY_RELEASE_MAC` to a unique label on a single-use runner for this repository. Queue only a reviewed tag, remove the override after scheduling, and stop the runner after one job. Avoid persistent personal runners on public projects. Branches and pull requests always use hosted runners.
 
 The download page uses the [Simple Icons 11.15.0](https://github.com/simple-icons/simple-icons/tree/11.15.0) Apple, Windows and Linux marks under [CC0](site/icons/LICENSE.md). Trademarks belong to their owners. The localized Electron gallery uses simulated readings for a portrait 1.8-inch device named Lech. Set `ROSARY_GALLERY` to an existing output directory when running `npm run test:electron` to regenerate the PNG captures.
+
+Choose a version in the download page history to see its notes and available packages. Untagged pushes do not publish binaries.

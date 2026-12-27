@@ -1,7 +1,7 @@
 {
   "name": "smartrosary-desktop",
   "productName": "Smart Rosary",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Smart Rosary Dashboard and USB / Bluetooth Installer",
   "author": "SmartRosary and its contributors",
   "homepage": "https://drlechk.github.io/smartrosary-desktop-app/",
@@ -69,6 +69,9 @@
       },
       "identity": "-",
       "hardenedRuntime": false
+    },
+    "dmg": {
+      "icon": "build/volume.icns"
     },
     "linux": {
       "target": [
