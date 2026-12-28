@@ -198,6 +198,9 @@ export function render(lang,history,stamp){
  const hints={macOS:apple+' <a href="https://support.apple.com/'+appleLocale+'/102445">Apple ↗</a>',Windows:windows+' <a href="https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation">Microsoft ↗</a>',Linux:appimage+(latest?'<code>chmod +x '+latest.urls[3].split('/').pop()+'</code>':'')};
  const icons={macOS:'apple',Windows:'windows',Linux:'linux'};
  const tile=(title,text,buttons)=>'<article><h3><img width="26" height="26" src="icons/'+icons[title]+'.svg" alt="">'+title+'</h3><p>'+text+'</p><div>'+buttons+'</div><details><summary>'+start+'</summary><p>'+hints[title]+'</p></details></article>';
+ const base='https://drlechk.github.io/smartrosary-desktop-app/';
+ const alternates=Object.keys(locales).map(code=>
+   '<link rel="alternate" hreflang="'+code+'" href="'+base+code+'.html">').join('');
  const langs=Object.keys(locales).map(k=>'<option value="'+k+'" '+(lang===k?'selected':'')+'>'+k.toUpperCase()+'</option>').join('');
  const [stats,prev,next,pause,play,usb,first,sample]=tour[lang];
  const [versionLabel,dateLabel,changeLabel,currentNote]=changes[lang];
@@ -226,6 +229,8 @@ export function render(lang,history,stamp){
  }).join('');
  return `<!doctype html>
 <html lang="${lang}" data-site="desktop"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="${base}${lang}.html">
+${alternates}<link rel="alternate" hreflang="x-default" href="${base}">
 <title>Smart Rosary Desktop · ${download}</title><meta name="description" content="${lead}">
 <link rel="icon" href="favicon.svg"><link rel="stylesheet" href="design/base.css"><link rel="stylesheet" href="page.css"><script defer src="page.js"></script></head>
 <body><header class="sr-mast"><a class="sr-home" href="../smartrosary/${lang}.html"><img width="38" height="38" src="favicon.svg" alt=""><span class="sr-wordmark">Smart Rosary<span>Desktop</span></span></a><div class="lang"><button id="sr-mode" aria-label="${mode}">◐</button><select id="langSelect" class="sr-language" aria-label="Language">${langs}</select></div></header>

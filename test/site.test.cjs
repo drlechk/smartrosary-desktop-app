@@ -9,6 +9,12 @@ test('Pages selects complete published releases, with separate downloads and all
  assert.equal(latestRelease([]),undefined);
  for(const lang of ['de','en','fr','es','pt','pl']){
   const html=render(lang,history,new Date());
+  const base='https://drlechk.github.io/smartrosary-desktop-app/';
+  assert.ok(html.includes('rel="canonical" href="'+base+lang+'.html"'));
+  for(const other of ['de','en','fr','es','pt','pl']){
+   assert.ok(html.includes('hreflang="'+other+'" href="'+base+other+'.html"'));
+  }
+  assert.ok(html.includes('hreflang="x-default" href="'+base+'"'));
   assert.equal(html.split('/download/v0.1.10/').length,6);
   assert.ok(html.includes('href="https://drlechk.github.io/smartrosary-howto/howto/dashboard-'+lang+'.html"'));
   assert.ok(html.includes('<option value="v0.1.10" selected>'));
