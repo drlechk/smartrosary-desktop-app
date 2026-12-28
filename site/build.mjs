@@ -164,6 +164,14 @@ const labels={
     "Zamknij podgląd"
   ]
 };
+const keywords = {
+  en: 'Digital Rosary, Electronic Rosary, Electric Rosary, Smart Rosary',
+  de: 'Digitaler Rosenkranz, Elektronischer Rosenkranz, Elektrischer Rosenkranz, Smarter Rosenkranz, Intelligenter Rosenkranz, Smart Rosary',
+  pl: 'Różaniec cyfrowy, Różaniec elektroniczny, Różaniec elektryczny, Różaniec inteligentny, Smart Rosary',
+  fr: 'Chapelet numérique, Chapelet électronique, Chapelet électrique, Chapelet intelligent, Smart Rosary',
+  es: 'Rosario digital, Rosario electrónico, Rosario eléctrico, Rosario inteligente, Smart Rosary',
+  pt: 'Terço digital, Terço eletrónico, Terço elétrico, Terço inteligente, Smart Rosary'
+};
 const locales={
  de:['Download','Versionsverlauf','Einblicke','Zuletzt bereitgestellt','Verwalte deinen elektronischen Rosenkranz und installiere Updates über USB oder Bluetooth. Dashboard und Installer teilen sich ein Fenster.','Apple Silicon oder Intel wählen. Die App ist nicht von Apple notarisiert.','Setup ohne Herausgeberzertifikat.','AppImage vor dem Start ausführbar machen.','Anleitung','Farbmodus','Installationsprogramm'],
  en:['Download','Version history','Screenshots','Last deployed','Manage your electronic rosary and install updates via USB or Bluetooth. The dashboard and installer share one window.','Choose Apple Silicon or Intel. The app is not notarized by Apple.','Setup without a publisher certificate.','Make the AppImage executable before opening it.','Instructions','Appearance','Installer'],
@@ -232,6 +240,7 @@ export function render(lang,history,stamp){
 <link rel="canonical" href="${base}${lang}.html">
 ${alternates}<link rel="alternate" hreflang="x-default" href="${base}">
 <title>Smart Rosary Desktop · ${download}</title><meta name="description" content="${lead}">
+<meta name="keywords" content="${keywords[lang]}">
 <link rel="icon" href="favicon.svg"><link rel="stylesheet" href="design/base.css"><link rel="stylesheet" href="page.css"><script defer src="page.js"></script></head>
 <body><header class="sr-mast"><a class="sr-home" href="../smartrosary/${lang}.html"><img width="38" height="38" src="favicon.svg" alt=""><span class="sr-wordmark">Smart Rosary<span>Desktop</span></span></a><div class="lang"><button id="sr-mode" aria-label="${mode}">◐</button><select id="langSelect" class="sr-language" aria-label="Language">${langs}</select></div></header>
 <main><div class="card"><div class="hero sr-sky"><h1>Smart Rosary Desktop</h1></div><div class="sr-intro"><p>${lead}</p>
