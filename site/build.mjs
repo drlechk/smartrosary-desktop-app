@@ -12,6 +12,14 @@ const changes={
  pl:['Wersja','Data','Zmiany','Połączenie USB może zostać wznowione po braku odpowiedzi. Kolejne uruchomienie przywraca otwarte okno. Harmonogram wyrównuje pola dat, pozwala wyszukiwać obrazy w pamięci i na microSD oraz potwierdza zapis. Instalator USB pokazuje postęp i jeden wybór dźwięków. Ikona woluminu macOS ma zaokrąglone rogi.'],
  pt:['Versão','Data','Alterações','A ligação USB pode ser retomada após uma resposta em falta. Ao iniciar novamente, a janela aberta volta ao primeiro plano. O planeador alinha as datas, pesquisa imagens internas e no cartão microSD e confirma a gravação. A instalação USB mostra o progresso e um único seletor de sons. O ícone do volume macOS tem cantos arredondados.']
 };
+const previewNotes={
+  de:'Die Live-Ansicht zeigt die aktuelle Perle weiß ausgefüllt, große Zwischenperlen in einer Kontrastfarbe und das Kreuz in der Mitte. Der Installer enthält Firmware 2.30.',
+  en:'Live view shows a solid white current bead, contrasting large beads and the cross at the center. The installer includes firmware 2.30.',
+  pl:'Podgląd na żywo pokazuje biały bieżący paciorek, duże paciorki w kontrastowym kolorze i krzyż na środku. Instalator zawiera oprogramowanie 2.30.',
+  fr:'La vue en direct affiche le grain actuel en blanc, les gros grains en couleur contrastée et la croix au centre. Le programme d’installation inclut le micrologiciel 2.30.',
+  es:'La vista en vivo muestra la cuenta actual en blanco, las grandes en un color de contraste y la cruz en el centro. El instalador incluye el firmware 2.30.',
+  pt:'A vista em direto mostra a conta atual a branco, as grandes em cor contrastante e a cruz ao centro. O instalador inclui o firmware 2.30.'
+};
 const linkNotes={
   de:'Das Download-Menü und der Update-Hinweis öffnen die Desktop-Seite in deiner Sprache. Über „Anleitung“ gelangst du direkt zum Dashboard-Handbuch.',
   en:'The download menu and update banner open the Desktop page in your language. Instructions take you directly to the Dashboard guide.',
@@ -222,7 +230,7 @@ export function render(lang,history,stamp){
    es:'El planificador solo aparece en la pestaña de intenciones. El explorador de archivos vuelve a aprovechar la altura disponible en ventanas anchas.',
    pt:'O planeador só aparece no separador das intenções. O gestor de ficheiros volta a usar a altura disponível nas janelas largas.'
  };
- const notes={'v0.1.8':plannerFix[lang],'v0.1.7':currentNote,'v0.1.3':first,'v0.1.4':usb,'v0.1.5':updateNotes[lang],'v0.1.6':linkNotes[lang]};
+ const notes={'v0.1.9':previewNotes[lang],'v0.1.8':plannerFix[lang],'v0.1.7':currentNote,'v0.1.3':first,'v0.1.4':usb,'v0.1.5':updateNotes[lang],'v0.1.6':linkNotes[lang]};
  const platformNames=['macOS · Apple Silicon','macOS · Intel','Windows · x64','Linux · AppImage','SHA-256'];
  const rows=history.map(r=>{
    const archive=r.complete && r!==latest
